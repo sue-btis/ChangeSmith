@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+- `domain.md` holds a transition table per entity with a lifecycle (`From | Action | To | Who | Rule | Screen`, a `States:` line, rules cited by `BR-*` ID), a Screens table (screen, route, roles, pattern) and, with two or more UI modules, a Kit Requests table. A transition absent from the table is forbidden.
+- `designing-system` adds "Screens and Kit Pieces": the shared UI kit is code with a catalog titled by need, never a Markdown component list; with two or more UI modules, one pieces pass resolves every module's piece needs together before modules are designed, so a need whose catalog branch exists becomes a variant. Two architecture rules always apply with a kit: wrapped primitives only inside the kit, and tokens instead of arbitrary values.
+- Flows split by kind: lifecycles in the transition tables, navigation in the executable map, and cross-container interactions in `sequences.mmd`. The manifest template drops `ux_flows` and `ui_prototype`; HTML mocks only explore an open visual direction, load the kit's tokens and are not an authority.
+- `writing-build-plan` adds a kit milestone before the first module (the only write set that includes the kit folder) and the executable map: one end-to-end spec per screen with pending cases per state, role and navigation, each naming a scenario of one shared seed. Map cases are read-only, in one browser, per touched screen; the whole map runs on a schedule. Unused-piece and semantic-clone reports run on a schedule and do not block.
+- `render-package.mjs` draws a state diagram after each transition table. `check-package.mjs` checks transition and screen tables: declared states, known actors (or `system`), BR-only rule cells, screens with route and roles, and screens named by transitions. Packages without these tables pass as before.
+
 ## 1.6.0
 
 - The architecture authority is now `docs/design/architecture/architecture.md`: Containers and Relations tables from `designing-system/references/architecture-template.md`, with a People table and boundary, state and kind enums (`local` for same-host relations). It replaces `architecture.dsl`, which needed Java and the Structurizr CLI to be seen and that no step validated.

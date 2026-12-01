@@ -137,6 +137,66 @@ function checkArchitecture(text, viewText, viewLabel, fail) {
   for (const edge of drawnEdges) if (!edges.has(edge)) fail("architecture-view", `${viewLabel} draws ${edge.replace(">", " -> ")}, which is not a relation`);
 }
 
+const TRANSITION_HEADER = /^\|\s*From\s*\|\s*Action\s*\|\s*To\s*\|\s*Who\s*\|\s*Rule\s*\|\s*Screen\s*\|\s*$/i;
+const list = (cell) => (cell ?? "").split(",").map((s) => s.trim().replace(/^`|`$/g, "")).filter(Boolean);
+const none = (cell) => /^[—-]?$/.test((cell ?? "").trim());
+
+// BR IDs in the Rule column are already checked against the PRD by the "ids" check.
+function checkDomain(text, fail) {
+  const actorsSection = section(text, /^## Actors\b/i);
+  const actors = actorsSection === null ? null
+    : new Set([...actorsSection.matchAll(/^\s*[-*]\s+`?([^:`]+?)`?\s*:/gm)].map((m) => m[1].trim()));
+  const knownActor = (who) => actors === null || who === "system" || actors.has(who);
+
+  const screensSection = section(text, /^## Screens\b/i);
+  const screens = new Set();
+  for (const [screen, route, roles] of tableRows(text, /^## Screens\b/i)) {
+    if (screens.has(screen)) fail("screens", `${screen} is listed twice`);
+    screens.add(screen);
+    if (none(route)) fail("screens", `${screen} has no route`);
+    if (list(roles).length === 0) fail("screens", `${screen} has no roles`);
+    for (const role of list(roles)) {
+      if (!knownActor(role)) fail("screens", `${screen}: role ${role} is not in Actors / Roles`);
+    }
+  }
+
+  // Same table detection as render-package.mjs, so every drawn table is also checked.
+  const lines = text.split(/\r?\n/);
+  let fence = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(```|~~~)/.test(lines[i])) fence = !fence;
+    if (fence || !TRANSITION_HEADER.test(lines[i])) continue;
+    let top = i;
+    while (top > 0 && !/^#{1,6}\s/.test(lines[top - 1])) top--;
+    const entity = top > 0 ? lines[top - 1].replace(/^#+\s*/, "").trim() : "(no heading)";
+    const declared = lines.slice(top, i).join("\n").match(/^States:\s*(.+)$/m);
+    if (!declared) fail("transitions", `${entity}: no "States:" line`);
+    const states = new Set(list(declared?.[1]));
+    const rows = [];
+    for (let j = i + 2; j < lines.length && /^\s*\|/.test(lines[j]); j++) {
+      rows.push(lines[j].trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replace(/^`|`$/g, "")));
+    }
+    for (const row of rows) {
+      if (row.length !== 6) {
+        fail("transitions", `${entity}: row "${row.join(" | ")}" has ${row.length} cells, not 6`);
+        continue;
+      }
+      const [from, action, to, who, rule, screen] = row;
+      const name = `${entity}: ${from} -> ${to}`;
+      if (!none(from) && declared && !states.has(from)) fail("transitions", `${name}: ${from} is not a declared state`);
+      if (declared && !states.has(to)) fail("transitions", `${name}: ${to} is not a declared state`);
+      if (!action) fail("transitions", `${name} has no action`);
+      for (const actor of list(who)) {
+        if (!knownActor(actor)) fail("transitions", `${name}: ${actor} is not in Actors / Roles`);
+      }
+      if (list(who).length === 0) fail("transitions", `${name} has no Who`);
+      if (!none(rule) && !/^BR-\d{3}(\s*,\s*BR-\d{3})*$/.test(rule)) fail("transitions", `${name}: Rule must cite BR IDs or —: ${rule}`);
+      if (!none(screen) && screensSection === null) fail("transitions", `${name} names screen ${screen}, but there is no Screens table`);
+      if (!none(screen) && screensSection !== null && !screens.has(screen)) fail("transitions", `${name}: screen ${screen} is not in the Screens table`);
+    }
+  }
+}
+
 function changesDir(root, folder) {
   return join(root, ...(folder || "docs/changes/").split("/").filter(Boolean));
 }
@@ -211,6 +271,9 @@ export function checkPackage(root) {
     const viewText = architecture.view ? read(join(root, architecture.view)) : null;
     checkArchitecture(architectureText, viewText, architecture.view, fail);
   }
+
+  const domainText = read(pathOf("domain"));
+  if (domainText !== null) checkDomain(domainText, fail);
 
   const adrFiles = filesUnder(pathOf("architecture_decisions"));
   const adrs = new Map();

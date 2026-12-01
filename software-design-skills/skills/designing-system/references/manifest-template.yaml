@@ -17,7 +17,7 @@ authoritative_sources:
     owns: [purpose, users, scope, journeys, functional_requirements, non_functional_requirements, business_rules, product_constraints, product_decisions]
   domain:
     path: docs/design/domain.md
-    owns: [ubiquitous_language, domain_invariants, domain_boundaries]
+    owns: [ubiquitous_language, domain_invariants, domain_boundaries, state_transitions, screens, kit_requests]
   architecture:
     path: docs/design/architecture/architecture.md
     view: docs/design/architecture/diagram.html
@@ -37,12 +37,9 @@ authoritative_sources:
   events:
     path: docs/design/events/asyncapi.yaml
     owns: [event_contract]
-  ux_flows:
-    path: docs/design/ux/flows.mmd
-    owns: [interaction_flow]
-  ui_prototype:
-    path: docs/design/ux/prototype.html
-    owns: [visual_interaction_reference]
+  sequences:
+    path: docs/design/architecture/sequences.mmd
+    owns: [cross_container_interaction]
 
 not_applicable:
   - <artifact key>

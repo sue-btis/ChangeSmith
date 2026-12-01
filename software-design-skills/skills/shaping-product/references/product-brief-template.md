@@ -56,8 +56,9 @@ Findings: `docs/discovery/findings.md` (once discovery runs)
 | DBML | Yes/No | |
 | OpenAPI | Yes/No | |
 | AsyncAPI | Yes/No | |
-| Mermaid flows | Yes/No | |
-| HTML prototype | Yes/No | |
+| Screens and UI kit | Yes/No | |
+| Mermaid sequences | Yes/No | |
+| Visual direction mocks | Yes/No | |
 | Quality attributes | Yes/No | |
 
 ## Drifts (retroactive packages only)

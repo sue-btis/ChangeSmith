@@ -301,3 +301,68 @@ test("a page with views but no containers view is reported", () => {
   const context = '<svg data-view="context" viewBox="0 0 10 10"></svg>';
   assert.match(architectureErrors({ "docs/design/architecture/diagram.html": context }), /has views but no data-view="containers"/);
 });
+
+const PRD_WITH_RULES = VALID["docs/product/prd.md"] + "\n## Business Rules\n- BR-001 — publish rule\n- BR-002 — close rule\n";
+const DOMAIN = `# Domain
+
+## Actors / Roles
+- HR: runs cycles
+- Leader: follows the team
+
+## State Transitions
+
+### Cycle
+States: Scheduled, Open, Closed
+
+| From | Action | To | Who | Rule | Screen |
+|---|---|---|---|---|---|
+| — | publish | Scheduled | HR | BR-001 | Cycles |
+| Scheduled | period ends | Open | system | — | — |
+| Open | close early | Closed | HR | BR-002 | Cycles |
+
+## Screens
+
+| Screen | Route | Roles | Pattern |
+|---|---|---|---|
+| Cycles | /cycles | HR | list |
+| Team progress | /team | Leader | dashboard |
+`;
+const domainErrors = (domain) => errorsFor({ "docs/product/prd.md": PRD_WITH_RULES, "docs/design/domain.md": domain });
+
+test("transition and screen tables that agree with each other pass", () => {
+  assert.equal(domainErrors(DOMAIN), "");
+});
+
+test("a transition to an undeclared state, by an unknown actor or to an unlisted screen is reported", () => {
+  const errors = domainErrors(DOMAIN.replace("| Open | close early | Closed | HR | BR-002 | Cycles |",
+    "| Open | close early | Archived | Auditor | BR-002 | Reports |"));
+  assert.match(errors, /Cycle: Open -> Archived: Archived is not a declared state/);
+  assert.match(errors, /Auditor is not in Actors \/ Roles/);
+  assert.match(errors, /screen Reports is not in the Screens table/);
+});
+
+test("a Rule cell must cite BR IDs, and the PRD must define them", () => {
+  assert.match(domainErrors(DOMAIN.replace("| BR-002 |", "| close rule |")), /Rule must cite BR IDs or —: close rule/);
+  assert.match(domainErrors(DOMAIN.replace("| BR-002 |", "| BR-009 |")), /cites BR-009, which the PRD does not define/);
+});
+
+test("a screen without route or roles, or listed twice, is reported", () => {
+  const errors = domainErrors(DOMAIN.replace("| Team progress | /team | Leader | dashboard |",
+    "| Team progress | — |  | dashboard |\n| Cycles | /cycles-2 | HR | list |"));
+  assert.match(errors, /Team progress has no route/);
+  assert.match(errors, /Team progress has no roles/);
+  assert.match(errors, /Cycles is listed twice/);
+});
+
+test("a table outside State Transitions is checked too, backticked cells are read, and a short row is reported", () => {
+  const errors = domainErrors(`${DOMAIN}\n## Other\n\n| From | Action | To | Who | Rule | Screen |\n|---|---|---|---|---|---|\n| Open | close | Closed | \`system\` | — | — |\n\n| X | Y |\n|---|---|\n| a | b |\n`);
+  assert.match(errors, /Other: no "States:" line/);
+  assert.doesNotMatch(errors, /system is not in Actors/);
+  assert.doesNotMatch(errors, /a -> /);
+  assert.match(domainErrors(DOMAIN.replace("| Open | close early | Closed | HR | BR-002 | Cycles |", "| Open | close early |")), /Cycle: row "Open | close early" has 2 cells, not 6/);
+});
+
+test("a transition table without a States line is reported; a domain without these tables passes", () => {
+  assert.match(domainErrors(DOMAIN.replace("States: Scheduled, Open, Closed\n", "")), /Cycle: no "States:" line/);
+  assert.equal(domainErrors("# Domain\n\n## State Transitions\n```mermaid\nstateDiagram-v2\n```\n"), "");
+});

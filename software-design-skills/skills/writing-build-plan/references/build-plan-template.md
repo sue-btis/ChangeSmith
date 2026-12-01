@@ -16,9 +16,26 @@ grep -iH -m4 -E '^(Verdict|Acceptance|Verified by|Open limitations):' docs/chang
 <short explanation of vertical slicing and highest-risk assumptions>
 
 ## Architecture Proof Slice
-Milestone: M01
+Milestone: M01, or the first milestone after the kit milestone
 Why this is the smallest useful end-to-end proof:
 - <reason>
+
+## Kit Milestone
+<only when two or more modules have a user interface>
+Milestone: M0x, before the first module milestone
+Owns: <kit folder>; no other milestone writes there
+Pieces: <from the domain's Screens and Kit Requests tables, each with its catalog branch>
+Screen patterns: <from the Screens table's Pattern column>
+Lint rules: <the kit rows of quality-attributes.md Architecture rules>
+Scheduled checks: unused kit pieces; semantic clone suspects (<schedule>)
+
+## Executable Map
+<only when the product has a user interface>
+| Screen | Spec | Seed scenarios | First milestone |
+|---|---|---|---|
+| <Screens row> | `e2e/screens/<screen>.spec.ts` | <scenario>, <scenario> | M0x |
+
+Runs: per milestone, the specs of the screens it touches; the whole map <schedule>, with a screenshot per case in the runner's HTML report.
 
 ## Dependency Graph
 ```mermaid

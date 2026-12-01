@@ -119,7 +119,7 @@ Check applicable relationships, not every possible pair mechanically:
 - domain ↔ API/event contracts;
 - architecture ↔ API/event boundaries;
 - API ↔ persistent constraints where effects are stored;
-- UX flows ↔ functional requirements;
+- screens and transition tables ↔ functional requirements and business rules;
 - ADRs ↔ architecture/contracts;
 - security/identity rules ↔ exposed boundaries.
 

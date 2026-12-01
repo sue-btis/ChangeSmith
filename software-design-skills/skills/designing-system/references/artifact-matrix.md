@@ -11,8 +11,11 @@
 | Persistent schema | `schema.dbml` | Structured persistence exists | PRD/domain prose |
 | HTTP contract | `openapi.yaml` | HTTP API exists | PRD/ADR |
 | Async/event contract | `asyncapi.yaml` | Async/event boundary exists | PRD/ADR |
-| User/system flow | `flows.mmd` | Non-trivial flow exists | long prose duplicates |
-| Visual interaction | `prototype.html` | UI behavior needs validation | architecture |
+| Lifecycles and who may move them | `domain.md` State Transitions tables | An entity has a lifecycle | Mermaid by hand (the view draws it) |
+| Screens and their roles | `domain.md` Screens table | The product has a user interface | a component list, a screen mock |
+| Shared UI pieces and tokens | the kit in code, with its catalog titled by need | The product has a user interface | any Markdown component list |
+| Cross-container interaction | `sequences.mmd` (`sequenceDiagram`) | An interaction crosses containers and is not obvious | screen navigation, lifecycles |
+| Visual direction | throwaway HTML mocks that load the kit's tokens (not an authority) | The visual direction is open | the manifest |
 | Build sequence | `docs/build/plan.md` | After design review | PRD/architecture |
 
 ## Format Rules

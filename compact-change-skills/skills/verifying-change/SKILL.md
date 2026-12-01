@@ -64,6 +64,12 @@ Check:
 - synchronization between implementation and applicable canonical product/architecture/API/data/UX artifacts;
 - the spec's "Other Repositories" integrations. When the spec assigns the integration check to this verification and it cannot run, the verdict is `Blocked`. When the spec assigns it elsewhere, record a *decision* finding naming where it will be verified.
 
+When the repository has a shared UI kit (a component catalog titled by need, such as Storybook or a component registry), compare every component the diff adds against the kit:
+
+- a new component outside the kit whose job a kit piece or a variant of one already does is a *defect*, unless the spec records why no piece adapts;
+- a component the diff adds to the kit folder from a change that does not own it is an ownership *defect*;
+- when the repository declares a clone detector, run it on the changed files only; a hit above its threshold is a *defect* unless the spec records the decision.
+
 Do not accept an implementation-agent summary as proof. Report canonical-artifact gaps as findings; the verifier never edits canonical design artifacts or the manifest.
 
 ## 4. Re-run Feasible Evidence

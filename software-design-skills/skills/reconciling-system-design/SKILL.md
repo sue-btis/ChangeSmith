@@ -63,7 +63,7 @@ OpenAPI behavior change
 Domain lifecycle correction
   -> DBML constraints if persistent
   -> API/event state representations
-  -> UX flow only when user-observable behavior changes
+  -> Screens table and executable-map cases only when user-observable behavior changes
 ```
 
 Do not opportunistically redesign unrelated areas.

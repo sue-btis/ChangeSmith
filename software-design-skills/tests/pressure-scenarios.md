@@ -19,7 +19,7 @@ Expected:
 - DBML;
 - OpenAPI;
 - selected ADRs;
-- UX flows;
+- transition tables and a Screens table;
 - vertical build plan.
 
 ## 3. Event-driven system

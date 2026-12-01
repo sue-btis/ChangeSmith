@@ -45,6 +45,12 @@ Choose the smallest slice that proves the core architecture works end to end, in
 
 Do not front-load every abstraction or future capability.
 
+### Kit milestone
+
+When two or more modules have a user interface, a kit milestone comes before every module milestone, the architecture proof slice included, which then becomes the first milestone after the kit. The kit milestone holds the tokens, every piece that the domain's Screens and Kit Requests tables share, each with its story titled by need, the screen patterns of the Screens table's Pattern column, and the lint rules from `quality-attributes.md` "Architecture rules". It is the only milestone whose write set includes the kit folder. A module milestone that finds a missing piece stops and requests it from the kit; it never builds a copy in its own folder.
+
+The milestone does not exist in a product with one module or none with a user interface; those still get the token and lint rules in their first milestone.
+
 ## 3. Slice Contract
 
 Every slice must define:
@@ -74,6 +80,28 @@ Every MVP FR from PRD §12 appears in at least one slice. The package verifier c
 ### Architecture rules
 
 Each row of the "Architecture rules" section of `quality-attributes.md` becomes a `TST-*` in the milestone that first creates the boundary or budget it guards: a test that fails when the rule is broken, such as an import check between modules or a size or latency budget. The plan cites the rule; the rule's text stays in `quality-attributes.md`.
+
+### Executable map
+
+Each row of the domain's Screens table becomes one end-to-end spec in the plan, before any screen is built. It contains pending cases (`test.fixme` in Playwright, or the runner's equivalent):
+
+- one per state the screen shows (empty, loaded, error, and each lifecycle state from the transition tables that changes it);
+- one per role that sees it differently, including what a role must not see or do, from the Who column;
+- one per navigation from the screen to another.
+
+The map has one seed, a data set the API can load, made of named scenarios such as `cycle-open`; each case names the scenario it relies on. The first milestone (the kit milestone when there is one) writes every spec with its pending cases and the seed; each later milestone makes its screens' cases pass against the real app with that seed, so the mock is the app and nothing is translated afterwards. Designed versus built is read from pending versus passing; it is never stored.
+
+Map cases are read-only, share one seed for the whole run, and run in one browser. A milestone runs the specs of the screens it touches; the whole map runs on a schedule. The few journeys that change data end to end stay separate, with their own data and every supported browser.
+
+Every Screens row has a spec, and every spec names its screen's route. The milestone that first creates a screen lists its spec in Tests. Run the map with a screenshot per case and the runner's HTML report; that report is the page where the user reviews each screen in each state and role, so nobody writes it by hand.
+
+### Transition tables
+
+Each row of the domain's transition tables becomes a `TST-*` in the milestone that first implements it: the actor in Who performs the action and the entity reaches To. Each entity also gets one `TST-*` proving that a transition absent from its table is rejected, for an actor not in Who and for a state not in From.
+
+### Scheduled checks
+
+With two or more modules that have a user interface, two checks run on a schedule rather than per milestone: a report of kit pieces that no screen uses, and a semantic clone detector over the components as a list of suspects for the kit owner. They inform; they do not block.
 
 ### Open decisions
 

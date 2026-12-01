@@ -20,8 +20,11 @@ One source of truth per kind of decision:
 | What is the persistent model? | `docs/design/data/schema.dbml` |
 | What is the HTTP contract? | `docs/design/api/openapi.yaml` |
 | What is the event contract? | `docs/design/events/asyncapi.yaml` |
-| How does the user move through the product? | `docs/design/ux/flows.mmd` |
-| How is an important UI validated visually? | `docs/design/ux/prototype.html` |
+| Which states can each entity reach, and who moves it? | `docs/design/domain.md` State Transitions |
+| Which screens exist, for which roles? | `docs/design/domain.md` Screens |
+| Which shared UI pieces exist? | the kit in code, with its catalog titled by need |
+| How does the user move through the product? | the executable map: one end-to-end spec per screen, listed in `docs/build/plan.md` |
+| Which interactions cross containers? | `docs/design/architecture/sequences.mmd` |
 | What is the state of review findings? | `docs/design/review.md` *(evidence, not design authority)* |
 | In what order is it built? | `docs/build/plan.md` |
 | How is each milestone going? | `verification.md` header in its change folder |
@@ -120,16 +123,16 @@ docs/
 │   │   ├── architecture.md
 │   │   ├── diagram.html
 │   │   ├── quality-attributes.md
+│   │   ├── sequences.mmd
 │   │   └── adr/
 │   ├── data/
 │   ├── api/
-│   ├── events/
-│   └── ux/
+│   └── events/
 └── build/
     └── plan.md
 ```
 
-`data/`, `api/`, `events/`, `quality-attributes.md` and the UX prototypes are conditional. `review.md` appears when the review starts and holds evidence and workflow state, not canonical specification. The brief is a historical input once the PRD exists.
+`data/`, `api/`, `events/`, `quality-attributes.md`, `sequences.mmd` and the domain's Screens and Kit Requests tables are conditional. `review.md` appears when the review starts and holds evidence and workflow state, not canonical specification. The brief is a historical input once the PRD exists.
 
 ### Architecture diagram
 
@@ -137,7 +140,7 @@ docs/
 
 ### Package view
 
-`docs/site/<project>-architecture.html` is one self-contained page that renders the whole package: Markdown authorities, Mermaid flows, the DBML schema as tables plus an entity-relationship diagram, and the architecture diagram. It opens with a double-click and works offline, because it inlines the pinned libraries and font in `vendor/`. It is generated, never edited, and never an authority.
+`docs/site/<project>-architecture.html` is one self-contained page that renders the whole package: Markdown authorities, a state diagram drawn from each transition table, Mermaid sequences, the DBML schema as tables plus an entity-relationship diagram, and the architecture diagram. It opens with a double-click and works offline, because it inlines the pinned libraries and font in `vendor/`. It is generated, never edited, and never an authority.
 
 The page shows one document at a time: a document tree with ADR statuses on the left, the document in the middle, and its sections on the right, with previous and next links at the end. Every link has its own address (`#product/FR-012`), so the browser's back and forward buttons work and a requirement can be shared as a link.
 
