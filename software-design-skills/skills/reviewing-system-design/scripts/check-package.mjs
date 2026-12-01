@@ -110,11 +110,12 @@ function tableRows(markdown, headingPattern) {
 const pending = (cell) => /^(?:to confirm|por confirmar)\b/i.test(cell ?? "");
 const milestoneNumber = (id) => Number(id.match(MILESTONE)?.[1] ?? NaN);
 
+// A Spanish plan opens its Stop if as "Detener si", the way its pending values read "por confirmar".
 function stopIfText(plan) {
   const kept = [];
   let inside = false;
   for (const line of plan.split(/\r?\n/)) {
-    if (/^\s*(?:[-*]\s*)?\**stop if\b/i.test(line)) inside = true;
+    if (/^\s*(?:[-*]\s*)?\**(?:stop if|detener si)\b/i.test(line)) inside = true;
     else if (inside && (!line.trim() || /^#/.test(line))) inside = false;
     if (inside) kept.push(line);
   }

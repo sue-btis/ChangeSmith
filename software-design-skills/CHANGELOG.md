@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- `check-package.mjs` reads `Detener si` as the plan's "Stop if", so a pending value `por confirmar: <quién> · antes de <evento>` in a Spanish package reaches its plan the way `to confirm` does in an English one. Before, every event in a Spanish plan failed with `waits for "…", which no "Stop if" of the plan names`.
+
 ## 1.8.0
 
 - `quality-attributes.md` now always holds an **Operational baseline**: one row per topic from the server to the domain (`hosting`, `dns`, `tls`, `secrets`, `identity`, `sensitive-data`, `observability`, `backups`, `ci-cd`, `external-services`, `cross-repo`), each decided with its source, not applicable with a reason, or pending. An area adds its own rows. The file is written for every system someone other than its developer runs or uses.
