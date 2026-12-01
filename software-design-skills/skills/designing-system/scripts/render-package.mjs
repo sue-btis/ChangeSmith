@@ -18,8 +18,10 @@ const HOOK_MARKER = "# changesmith render-package";
 const TITLES = {
   product: "Product (PRD)", domain: "Domain", architecture: "Architecture",
   architecture_decisions: "Architecture decisions", quality_attributes: "Quality attributes",
-  data: "Data", http_api: "HTTP API", events: "Events", ux_flows: "Flows", ui_prototype: "UI prototype",
+  data: "Data", http_api: "HTTP API", events: "Events", sequences: "Sequences",
+  ux_flows: "Flows", ui_prototype: "UI prototype",
 };
+const TRANSITION_HEADER = /^\|\s*From\s*\|\s*Action\s*\|\s*To\s*\|\s*Who\s*\|\s*Rule\s*\|\s*Screen\s*\|\s*$/i;
 
 const read = (path) => readFileSync(path, "utf8").replace(/^﻿/, "");
 const slash = (path) => path.replace(/\\/g, "/");
@@ -174,11 +176,47 @@ function exportStructurizr(dslPath) {
 }
 
 
+// rows are [from, action, to, who] cells; "—" as from is the entity's creation.
+export function stateDiagram(rows) {
+  const ids = new Map();
+  const id = (name) => {
+    if (!ids.has(name)) ids.set(name, `s${ids.size}`);
+    return ids.get(name);
+  };
+  const label = (s) => (s ?? "").replace(/[:;"`]/g, " ").trim();
+  const edges = rows.filter((row) => row[2]).map(([from, action, to, who]) => {
+    const start = /^[—-]?$/.test(from) ? "[*]" : id(from);
+    return `  ${start} --> ${id(to)}: ${label(action)} (${label(who)})`;
+  });
+  const states = [...ids].map(([name, key]) => `  state "${label(name)}" as ${key}`);
+  return ["stateDiagram-v2", ...states, ...edges].join("\n");
+}
+
+// Each transition table gets its diagram right after it, so the drawing never drifts from the rows.
+export function withStateDiagrams(text) {
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  let fence = false;
+  for (let i = 0; i < lines.length; i++) {
+    out.push(lines[i]);
+    if (/^\s*(```|~~~)/.test(lines[i])) fence = !fence;
+    if (fence || !TRANSITION_HEADER.test(lines[i])) continue;
+    const rows = [];
+    while (i + 1 < lines.length && /^\s*\|/.test(lines[i + 1])) {
+      out.push(lines[++i]);
+      const row = cells(lines[i]);
+      if (!row.every((c) => /^:?-+:?$/.test(c))) rows.push(row);
+    }
+    if (rows.length) out.push("", "```mermaid", stateDiagram(rows), "```");
+  }
+  return out.join("\n");
+}
+
 function item(root, path) {
   const rel = slash(relative(root, path));
   const text = read(path);
   const ext = extname(path).toLowerCase();
-  if (ext === ".md") return { kind: "markdown", path: rel, text };
+  if (ext === ".md") return { kind: "markdown", path: rel, text: withStateDiagrams(text) };
   if (ext === ".mmd") return { kind: "mermaid", path: rel, text };
   if (ext === ".dsl") return { kind: "structurizr", path: rel, text, ...exportStructurizr(path) };
   if (ext === ".dbml") {

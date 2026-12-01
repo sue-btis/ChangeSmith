@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.0
+
+- New finding type *contract gap*: the change reached a case the canonical design does not decide (a state, role or screen missing from the domain's tables). It goes back to the owning design artifact instead of being settled in code or only in chat; while open the verdict is `Blocked`, and it closes when the design update lands. Without canonical design artifacts it stays a *decision*.
+- `verifying-change` compares every component a diff adds against the repository's shared UI kit, when there is one: a component a kit piece or variant already covers, or a write into the kit folder by a change that does not own it, is a defect unless the spec records why; a declared clone detector runs on the changed files only.
+
 ## 3.3.0
 
 - Ships five subagents in `agents/`: `scout`, `researcher`, `implementer`, `reviewer` and `e2e-runner`. Claude Code lists them as `compact-change-skills:<name>`; the skills do not depend on them.

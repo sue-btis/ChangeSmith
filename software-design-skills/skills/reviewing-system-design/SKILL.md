@@ -119,9 +119,13 @@ Check applicable relationships, not every possible pair mechanically:
 - domain ↔ API/event contracts;
 - architecture ↔ API/event boundaries;
 - API ↔ persistent constraints where effects are stored;
-- UX flows ↔ functional requirements;
+- screens and transition tables ↔ functional requirements and business rules;
 - ADRs ↔ architecture/contracts;
 - security/identity rules ↔ exposed boundaries.
+
+### Role Walk
+
+When the domain has Screens or transition tables, walk the design once per role in Actors / Roles: every screen that lists the role, in every state its transition tables give the entities on that screen, plus each transition the role performs. At each stop ask what the role can do, what it sees when the data is empty, the call fails or it lacks permission, and what it must not see or do; a screen whose Varies by is `—` is walked once for all its roles. Every question the design does not answer is a finding, with `Role walk: <role>, <screen>, <state>` as evidence. Repeat the walk until a full round finds nothing new, within the convergence rules.
 
 ### Proportionality
 
