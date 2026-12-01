@@ -15,11 +15,15 @@ Agents that go straight from a request to a diff skip the decisions that matter:
 ## What is inside
 
 
-1. `software-design-skills/` (1.7.0) — design package: idea or existing system -> product brief -> discovery when the unknowns need evidence -> focused PRD -> canonical system design -> consistency review -> vertical build plan.
-2. `compact-change-skills/` (3.4.0) — execution/change: proportional changes in any repository, plus controlled implementation/verification of one approved build slice. It works without a design package.
-3. `explaining-skills/` (0.2.0) — explanation for a human reader: plain-language voice, books checked by a cold reader, explanatory diagrams, and indicator diagnostics. Discovery and design use it to explain options before the user decides. Its skills are written in Spanish.
+1. `software-design-skills/` (1.8.0) — design package: idea or existing system -> product brief -> discovery when the unknowns need evidence -> focused PRD -> canonical system design -> consistency review -> vertical build plan.
+2. `compact-change-skills/` (3.5.0) — execution/change: proportional changes in any repository, plus controlled implementation/verification of one approved build slice. It works without a design package.
+3. `explaining-skills/` (0.3.0) — explanation for a human reader: plain-language voice, books checked by a cold reader, explanatory diagrams, and indicator diagnostics. Discovery and design use it to explain options before the user decides. Its skills are written in Spanish.
 
 ## Recommended flow
+
+![Skills lifecycle: start a product once, build slice by slice, and add something significant in increment mode](docs/skills-lifecycle.png)
+
+Source page: [`docs/skills-lifecycle.html`](docs/skills-lifecycle.html); editable vector: [`docs/skills-lifecycle.svg`](docs/skills-lifecycle.svg).
 
 ```text
 NEW PRODUCT
