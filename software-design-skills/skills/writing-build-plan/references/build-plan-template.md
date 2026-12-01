@@ -23,7 +23,8 @@ Why this is the smallest useful end-to-end proof:
 ## Kit Milestone
 <only when two or more areas have a user interface>
 Milestone: M0x, before any milestone that builds screens
-Owns: <kit folder>; no other milestone writes there
+Owns: <kit folder>; after it, only kit changes write there
+Owner: <who accepts kit changes>
 Pieces: <from the domain's Screens and Kit Requests tables, each with its catalog branch>
 Screen patterns: <from the Screens table's Pattern column>
 Lint rules: <the kit rows of quality-attributes.md Architecture rules>
