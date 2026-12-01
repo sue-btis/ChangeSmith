@@ -92,7 +92,7 @@ Each row of the domain's Screens tables becomes one end-to-end spec in the plan,
 
 The map has one seed, a data set the API can load, made of named scenarios such as `cycle-open`; each case names the scenario it relies on. The first milestone (the kit milestone when there is one) writes every spec with its pending cases and the seed; each later milestone makes its screens' cases pass against the real app with that seed, so the mock is the app and nothing is translated afterwards. Designed versus built is read from pending versus passing; it is never stored.
 
-Map cases are read-only, share one seed for the whole run, and run in one browser. A milestone runs the specs of the screens it touches; the whole map runs on a schedule. The few journeys that change data end to end stay separate, with their own data and every supported browser.
+Map cases are read-only, share one seed for the whole run, and run in one browser. A milestone runs the specs of the screens it touches, on desktop. Before a work branch merges into the integration branch, the whole map runs, and each case adds a phone-width screenshot and an automated accessibility check (such as axe); a failure stops the merge. The merge is a step every branch already takes, so this run cannot be skipped by forgetting to schedule it. The few journeys that change data end to end stay separate, with their own data and every supported browser.
 
 Every Screens row has a spec, and every spec names its screen's route. The milestone that first creates a screen lists its spec in Tests. Run the map with a screenshot per case and the runner's HTML report; that report is the page where the user reviews each screen in each state and role, so nobody writes it by hand.
 
@@ -100,9 +100,9 @@ Every Screens row has a spec, and every spec names its screen's route. The miles
 
 Each row of the domain's transition tables becomes a `TST-*` in the milestone that first implements it: the actor in Who performs the action and the entity reaches To. Each entity also gets one `TST-*` proving that a transition absent from its table is rejected, for an actor not in Who and for a state not in From.
 
-### Scheduled checks
+### Checks before merging
 
-With two or more areas that have a user interface, two checks run on a schedule rather than per milestone: a report of kit pieces that no screen uses, and a semantic clone detector over the components as a list of suspects for the kit owner. They inform; they do not block.
+With two or more areas that have a user interface, two checks run with the whole map before a merge rather than per milestone: a report of kit pieces that no screen uses, and a semantic clone detector over the components as a list of suspects for the kit owner. They inform; they do not block.
 
 ### Open decisions
 

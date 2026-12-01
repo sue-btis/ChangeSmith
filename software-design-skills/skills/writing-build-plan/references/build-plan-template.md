@@ -28,7 +28,7 @@ Owner: <who accepts kit changes>
 Pieces: <from the domain's Screens and Kit Requests tables, each with its catalog branch>
 Screen patterns: <from the Screens table's Pattern column>
 Lint rules: <the kit rows of quality-attributes.md Architecture rules>
-Scheduled checks: unused kit pieces; semantic clone suspects (<schedule>)
+Before merging: unused kit pieces; semantic clone suspects
 
 ## Executable Map
 <only when the product has a user interface>
@@ -36,7 +36,7 @@ Scheduled checks: unused kit pieces; semantic clone suspects (<schedule>)
 |---|---|---|---|
 | <Screens row> | `e2e/screens/<screen>.spec.ts` | <scenario>, <scenario> | M0x |
 
-Runs: per milestone, the specs of the screens it touches; the whole map <schedule>, with a screenshot per case in the runner's HTML report.
+Runs: per milestone, the specs of the screens it touches, on desktop; before merging into the integration branch, the whole map with a phone-width screenshot and an accessibility check per case, in the runner's HTML report.
 
 ## Dependency Graph
 ```mermaid
