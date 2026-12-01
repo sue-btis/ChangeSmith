@@ -48,6 +48,8 @@ Classify size as exactly one of `quick`, `medium`, `large`, `escalate`, and reli
 
 Then apply each artifact trigger in `change-sizing.md` independently and record which fire. Size picks the spec template; it never adds an artifact.
 
+Check the design-increment triggers in `change-sizing.md` and record each one with its evidence or `no`.
+
 ## 4. Route
 
 Run the stages whose artifacts were triggered, in this order:
@@ -59,6 +61,9 @@ Run the stages whose artifacts were triggered, in this order:
 5. `verifying-change` — always.
 
 An amendment to an already implemented change becomes a new change folder whose spec names the earlier folder as its parent.
+
+### Design Increment
+When a design-increment trigger fires, stop before the spec. Propose `software-design-skills:designing-system` Increment Mode to the user with the triggers and their evidence, and create the change folder for its brief. The increment designs the change and appends its slices to the build plan; each slice then returns here as an ordinary change. When the user declines, record their quote and continue the route.
 
 ### Escalate
 Stop before implementation. State the exact condition that prevents safe bounding and what authority, repository evidence, contract, or ownership boundary is missing.
@@ -82,6 +87,7 @@ State:
 
 - size and reliability, each with its rationale;
 - each artifact trigger that fired, and why;
+- each design-increment trigger, with its evidence or `no`;
 - the route and the change folder;
 - approved decisions already known;
 - assumptions the next stage must verify;

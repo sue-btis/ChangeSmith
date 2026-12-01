@@ -64,6 +64,12 @@ Check:
 - synchronization between implementation and applicable canonical product/architecture/API/data/UX artifacts;
 - the spec's "Other Repositories" integrations. When the spec assigns the integration check to this verification and it cannot run, the verdict is `Blocked`. When the spec assigns it elsewhere, record a *decision* finding naming where it will be verified.
 
+When the repository has a shared UI kit (a component catalog titled by need, such as Storybook or a component registry), compare every component the diff adds against the kit:
+
+- a new component outside the kit whose job a kit piece or a variant of one already does is a *defect*, unless the spec records why no piece adapts;
+- a component the diff adds to the kit folder from a change that does not own it is an ownership *defect*;
+- when the repository declares a clone detector, run it on the changed files only; a hit above its threshold is a *defect* unless the spec records the decision.
+
 Do not accept an implementation-agent summary as proof. Report canonical-artifact gaps as findings; the verifier never edits canonical design artifacts or the manifest.
 
 ## 4. Re-run Feasible Evidence
@@ -106,6 +112,7 @@ Give every finding an ID (`F-1`, `F-2`, …) and exactly one type:
 
 - **defect**: behavior, contract, or a required check is wrong. Someone fixes it.
 - **decision**: something only the user can settle, such as an unapproved visual composition, an unrequested-but-reasonable deviation, or a coverage gap the user may accept.
+- **contract gap**: the change reached a case the canonical design does not decide, such as a state, role, or screen missing from the domain's transition or Screens tables. It is not settled in code or only in chat: the owning design artifact is updated through its own change, and the finding closes when that update lands. Without canonical design artifacts, record it as a *decision*.
 - **pre-existing**: a defect already present at the declared base, outside what the change touched. Record it with its evidence; it does not block `Pass` and is not charged to the change.
 
 Name the bug class in each finding (for example, missing tenant filter or unhandled empty input), so a follow-up pass checks the class and not only the line.
@@ -118,9 +125,9 @@ A finding cites the file and line, or the command output, that shows it. Without
 
 Use exactly one:
 
-- `Pass`: no open *defect* (open *pre-existing* findings do not count), required checks pass, ownership is compliant, integration within this repository is complete, no unexplained out-of-scope diff remains, canonical artifacts are synchronized or superseded by an approved decision, and no required evidence depends only on implementation self-report.
+- `Pass`: no open *defect* or *contract gap* (open *pre-existing* findings do not count), required checks pass, ownership is compliant, integration within this repository is complete, no unexplained out-of-scope diff remains, canonical artifacts are synchronized or superseded by an approved decision, and no required evidence depends only on implementation self-report.
 - `Fail`: at least one open defect.
-- `Blocked`: verification could not be completed (missing environment, data, tool, or access), a pending decision changes the required behavior, or the round cap was reached (`reconsider approach`, §10).
+- `Blocked`: verification could not be completed (missing environment, data, tool, or access), a pending decision changes the required behavior, an open *contract gap* awaits its design update, or the round cap was reached (`reconsider approach`, §10).
 
 Any other open decision does not change the verdict; it keeps `Acceptance: Pending`.
 
@@ -154,7 +161,7 @@ A change gets at most three correction rounds. When the follow-up pass after Rou
 A change is closed when all hold:
 
 - the verdict is `Pass`;
-- every *defect* is fixed and every *decision* is accepted; *pre-existing* findings stay recorded and need no action;
+- every *defect* is fixed, every *decision* is accepted, and every *contract gap* is closed by its design update; *pre-existing* findings stay recorded and need no action;
 - `Acceptance:` is `Accepted`.
 
 Committing is the user's decision and happens outside this workflow.

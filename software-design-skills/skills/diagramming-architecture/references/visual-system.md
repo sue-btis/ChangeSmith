@@ -157,6 +157,7 @@ The export script resolves the first `:root` block onto the SVG root element, so
 - The legend covers every stroke used, and no more.
 - Pending items are marked and distinguishable.
 - In the `containers` view, every person, container and relation appears with its `data-node` or `data-edge`; no box is invented.
+- In a `deployment` view, every container appears with its `data-node`.
 - Every other view says only what the tables say, at its own zoom: the `context` view merges the system's containers into one box, and a `components` view draws the boxes its architecture rule names.
 - Each view carries its own legend with only the strokes it uses.
 

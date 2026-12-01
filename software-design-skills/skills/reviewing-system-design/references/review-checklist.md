@@ -43,13 +43,17 @@ Use this checklist comprehensively during a baseline review. During a new-baseli
 - [ ] Dependencies respect boundaries.
 - [ ] Architecture complexity is justified by requirements.
 - [ ] Failure, recovery, deployment, observability, and security concerns are covered proportional to documented risk and NFRs.
+- [ ] Every Operational baseline row is decided, not applicable for a reason that holds, or pending with an owner and a milestone or event; in an increment, every row the increment changes is recorded in its Canonical Design Impact.
 - [ ] Decisions that trade one quality attribute for another are listed as tradeoffs.
 - [ ] Every trust-boundary crossing has its threats with a mitigation or a risk the user accepted with their quote.
 - [ ] Capacity and cost estimates exist for the chosen shape, each labeled measured or assumed.
 - [ ] Each boundary or budget the design depends on is an architecture rule with a check.
 
 ## UX
-- [ ] Core journeys are realizable by the flows/prototype.
+- [ ] Every core journey passes through screens in the Screens tables; each screen lists its roles and either `—` or the rules in Varies by.
+- [ ] The role walk ran until a full round found nothing new.
+- [ ] Each lifecycle has a transition table; what a role may not do follows from the Who column.
+- [ ] With two or more areas that have a user interface, every piece need is a kit piece or a resolved Kit Request, and no two requests resolve the same need as separate pieces.
 - [ ] Error/empty/loading/offline states are present when material to the product requirements.
 
 ## Build Readiness

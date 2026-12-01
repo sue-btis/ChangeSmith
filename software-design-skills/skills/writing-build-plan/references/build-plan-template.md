@@ -16,9 +16,27 @@ grep -iH -m4 -E '^(Verdict|Acceptance|Verified by|Open limitations):' docs/chang
 <short explanation of vertical slicing and highest-risk assumptions>
 
 ## Architecture Proof Slice
-Milestone: M01
+Milestone: M01, or the first milestone after the kit milestone
 Why this is the smallest useful end-to-end proof:
 - <reason>
+
+## Kit Milestone
+<only when two or more areas have a user interface>
+Milestone: M0x, before any milestone that builds screens
+Owns: <kit folder>; after it, only kit changes write there
+Owner: <who accepts kit changes>
+Pieces: <from the domain's Screens and Kit Requests tables, each with its catalog branch>
+Screen patterns: <from the Screens table's Pattern column>
+Lint rules: <the kit rows of quality-attributes.md Architecture rules>
+Before merging: unused kit pieces; semantic clone suspects
+
+## Executable Map
+<only when the product has a user interface>
+| Screen | Spec | Seed scenarios | First milestone |
+|---|---|---|---|
+| <Screens row> | `e2e/screens/<screen>.spec.ts` | <scenario>, <scenario> | M0x |
+
+Runs: per milestone, the specs of the screens it touches, on desktop; before merging into the integration branch, the whole map with a phone-width screenshot and an accessibility check per case, in the runner's HTML report.
 
 ## Dependency Graph
 ```mermaid
@@ -68,6 +86,7 @@ Stop if:
 - required scope expands beyond this milestone;
 - open review finding F-### is still open (only when routed here at approval);
 - <who> has not confirmed <human task> (only when this milestone needs one);
+- <who> has not confirmed <pending value> (only when a pending value names this milestone or the event it reaches);
 - <retroactive drift this milestone fixes> (only in a retroactive package).
 
 ## Milestone M02 — <name>

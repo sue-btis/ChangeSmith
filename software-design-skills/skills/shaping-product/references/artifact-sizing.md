@@ -17,13 +17,13 @@ Prefer:
 
 ## Standard
 
-Typical: frontend + backend + persistence, several capabilities, external integration, meaningful UX flows.
+Typical: frontend + backend + persistence, several capabilities, external integration, several screens or user roles.
 
 Prefer:
 - full core package;
 - ADRs for consequential choices;
 - OpenAPI/DBML as applicable;
-- user/system flow diagrams;
+- transition tables and a Screens table, with a shared UI kit when several areas have a user interface;
 - traceable build slices.
 
 ## Complex

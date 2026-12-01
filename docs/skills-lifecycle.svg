@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1560 1302" width="1560" height="1302">
+  <style>
+    svg {
+      --dg-bg:#FFFFFF; --dg-surface:#FFFFFF; --dg-ink:#16202E; --dg-ink2:#4C5A6E;
+      --dg-rule:#C3D0E0; --navy:#14284B;
+      --az-blue:#0F6CBD; --az-blue-d:#0A4D8C; --az-blue-l:#4FA1E3;
+      --az-purple:#8661C5; --az-purple-d:#5C2E91; --az-purple-l:#B49BE0;
+      --az-teal:#0F7B6C; --az-orange:#DE6B1F; --az-grey:#66748A;
+      --font-sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+      --font-disp:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",sans-serif;
+      background:#FFFFFF;
+    }
+
+/* ---------- diagram text ---------- */
+  .z-title { font-family: var(--font-disp); font-size: 15.5px; font-weight: 650; }
+  .z-sub   { font-family: var(--font-sans); font-size: 12.5px; fill: var(--dg-ink2); }
+  .n-name  { font-family: Consolas, "Courier New", monospace; font-size: 12.5px; font-weight: 650; fill: var(--dg-ink); }
+  .n-verb  { font-family: var(--font-disp); font-size: 12.5px; font-weight: 650; fill: var(--dg-ink); }
+  .n-id    { font-family: Consolas, "Courier New", monospace; font-size: 11px; fill: var(--dg-ink); }
+  .n-sub   { font-family: var(--font-sans); font-size: 11px; fill: var(--dg-ink2); }
+  .n-note  { font-family: var(--font-sans); font-size: 10.5px; font-style: italic; fill: var(--dg-ink2); }
+  .n-state { font-family: Consolas, "Courier New", monospace; font-size: 11px; fill: var(--az-blue-d); }
+  .e-lab   { font-family: var(--font-sans); font-size: 10.5px; font-style: italic; }
+  .lg-lab  { font-family: var(--font-sans); font-size: 12px; font-style: italic; fill: var(--dg-ink2); }
+  .hd-lab  { font-family: var(--font-disp); font-size: 17px; font-weight: 600; fill: #FFFFFF; }
+  .pend    { font-family: var(--font-sans); font-size: 11px; font-weight: 650; fill: var(--az-orange); }
+
+  .halo { paint-order: stroke; stroke: var(--dg-bg); stroke-width: 4px; stroke-linejoin: round; }
+
+    .card   { fill: var(--dg-surface); stroke: var(--az-blue);   stroke-width: 1.3; }
+  .card-g { fill: var(--dg-surface); stroke: var(--az-grey);   stroke-width: 1.2; }
+  .card-t { fill: var(--dg-surface); stroke: var(--az-teal);   stroke-width: 1.3; }
+  .card-p { fill: var(--dg-surface); stroke: var(--az-purple); stroke-width: 1.3; }
+  .inner  { fill: none; stroke: var(--dg-rule); stroke-width: 1; }
+
+  .zone   { fill: none; stroke: var(--az-blue); stroke-width: 1.2; }
+  .zone-t { fill: none; stroke: var(--az-teal); stroke-width: 1.2; }
+  .zone-g { fill: none; stroke: var(--az-grey); stroke-width: 1.2; }
+
+  .ed-main { stroke: var(--az-blue);   stroke-width: 2;   fill: none; }
+  .ed-loop { stroke: var(--az-purple); stroke-width: 1.8; fill: none; stroke-dasharray: 6 4; }
+  .ed-side { stroke: var(--az-grey);   stroke-width: 1.8; fill: none; }
+  </style>
+  <rect x="0" y="0" width="1560" height="1302" fill="#FFFFFF"/>
+
+
+      <defs>
+        <marker id="ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--az-blue)"/></marker>
+        <marker id="ar-purp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--az-purple)"/></marker>
+        <marker id="ar-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--az-grey)"/></marker>
+        <g id="ic-user">
+          <circle cx="10" cy="10" r="10" fill="var(--az-purple)"/>
+          <circle cx="10" cy="7.4" r="3.2" fill="#fff"/>
+          <path d="M4.2,16 a5.8,5.2 0 0 1 11.6,0 z" fill="#fff"/>
+        </g>
+
+        <g id="f-md"><path d="M2,0 H11 L16,5 V18 H2 Z" fill="var(--az-blue)"/><path d="M11,0 V5 H16 Z" fill="var(--az-blue-l)"/><path d="M5,9 H13 M5,12 H13 M5,15 H10" stroke="#fff" stroke-width="1.3"/></g>
+        <g id="f-yaml"><path d="M2,0 H11 L16,5 V18 H2 Z" fill="var(--az-teal)"/><path d="M11,0 V5 H16 Z" fill="#7FCFC2"/><path d="M7,8 Q5,8 5,10 V11 Q5,12 4,12 Q5,12 5,13 V14 Q5,16 7,16 M11,8 Q13,8 13,10 V11 Q13,12 14,12 Q13,12 13,13 V14 Q13,16 11,16" fill="none" stroke="#fff" stroke-width="1.2"/></g>
+        <g id="f-dbml"><ellipse cx="9" cy="4" rx="7" ry="2.8" fill="var(--az-purple-l)"/><path d="M2,4 V15 a7,2.8 0 0 0 14,0 V4 a7,2.8 0 0 1 -14,0 z" fill="var(--az-purple)"/><ellipse cx="9" cy="4" rx="7" ry="2.8" fill="var(--az-purple-l)"/><path d="M2,9.5 a7,2.8 0 0 0 14,0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/></g>
+        <g id="f-html"><path d="M2,0 H11 L16,5 V18 H2 Z" fill="var(--az-purple)"/><path d="M11,0 V5 H16 Z" fill="var(--az-purple-l)"/><path d="M7,9 L4.5,12 L7,15 M11,9 L13.5,12 L11,15" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="f-folder"><path d="M1,4 a1.5,1.5 0 0 1 1.5,-1.5 H7 L9,5 H15.5 a1.5,1.5 0 0 1 1.5,1.5 V15.5 a1.5,1.5 0 0 1 -1.5,1.5 H2.5 a1.5,1.5 0 0 1 -1.5,-1.5 Z" fill="var(--az-grey)"/><path d="M1,7.5 H17" stroke="#fff" stroke-width="1" opacity=".55"/></g>
+        <g id="f-test"><rect x="1" y="1" width="16" height="16" rx="3.5" fill="var(--az-teal)"/><path d="M5,9.5 L8,12.5 L13,6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="f-code"><rect x="1" y="1" width="16" height="16" rx="3.5" fill="var(--az-blue-d)"/><path d="M6.5,5.5 L3.5,9 L6.5,12.5 M11.5,5.5 L14.5,9 L11.5,12.5 M10,4.5 L8,13.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="f-phone"><rect x="4" y="0.5" width="10" height="17" rx="2" fill="none" stroke="var(--az-grey)" stroke-width="1.6"/><path d="M7.5,14.5 H10.5" stroke="var(--az-grey)" stroke-width="1.6" stroke-linecap="round"/></g>
+        <g id="f-kit"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="var(--az-purple)"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="var(--az-purple-l)"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="var(--az-purple-l)"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="var(--az-purple)"/></g>
+        <g id="b-idea"><circle cx="14" cy="11" r="9" fill="var(--az-blue)"/><rect x="10" y="20" width="8" height="3" rx="1.2" fill="var(--az-blue-d)"/><rect x="11" y="24" width="6" height="3" rx="1.2" fill="var(--az-blue-d)"/><path d="M14,5.5 V14 M10.8,8.7 L14,5.5 L17.2,8.7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="b-build"><rect x="1" y="17" width="12" height="9" rx="1.5" fill="var(--az-teal)"/><rect x="15" y="17" width="12" height="9" rx="1.5" fill="var(--az-teal)"/><rect x="8" y="6" width="12" height="9" rx="1.5" fill="#7FCFC2"/><path d="M14,0.5 L17,3.5 L14,3.5 Z" fill="var(--az-teal)"/></g>
+        <g id="b-add"><path d="M3,8 H9 a3,3 0 1 1 6,0 H21 V14 a3,3 0 1 1 0,6 V26 H3 Z" fill="var(--az-grey)"/><path d="M12,13 V21 M8,17 H16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+      </defs>
+
+      <rect x="8" y="8" width="1544" height="1286" rx="13" fill="var(--dg-bg)" stroke="var(--dg-rule)" stroke-width="1.3"/>
+      <path d="M8,21 A13,13 0 0 1 21,8 H1539 A13,13 0 0 1 1552,21 V66 H8 Z" fill="var(--navy)"/>
+      <text class="hd-lab" x="32" y="44">From idea to running product</text>
+
+      <rect class="zone" x="60" y="86" width="1464" height="384" rx="9"/>
+      <use xlink:href="#b-idea" href="#b-idea" x="80" y="96"/><text class="z-title halo" x="116" y="118" fill="var(--az-blue)">1 · Start a product</text>
+      <text class="z-sub" x="302" y="118">once, with software-design-skills</text>
+
+      <rect class="card" x="84" y="150" width="196" height="112" rx="7"/>
+      <text class="n-name" x="98" y="176">shaping-product</text>
+      <text class="n-verb" x="98" y="194">Shape the idea</text>
+      <use xlink:href="#f-md" href="#f-md" x="98" y="200"/><text class="n-id" x="119" y="213">brief.md</text>
+      <text class="n-sub"  x="98" y="229">scope and which artifacts apply</text>
+      <text class="n-state" x="98" y="248">Ready for PRD</text>
+
+      <rect class="card" x="328" y="150" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="496" y="158"/>
+      <text class="n-name" x="342" y="176">writing-prd</text>
+      <text class="n-verb" x="342" y="194">Write what it does</text>
+      <use xlink:href="#f-md" href="#f-md" x="342" y="200"/><text class="n-id" x="363" y="213">prd.md</text>
+      <text class="n-sub"  x="342" y="229">requirements, BR rules, §15</text>
+      <text class="n-state" x="342" y="248">Ready for system design</text>
+
+      <rect class="card" x="572" y="150" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="740" y="158"/>
+      <text class="n-name" x="586" y="176">designing-system</text>
+      <text class="n-verb" x="586" y="194">Design the system</text>
+      <use xlink:href="#f-md" href="#f-md" x="586" y="200"/><text class="n-id" x="607" y="213">.md</text><use xlink:href="#f-yaml" href="#f-yaml" x="632" y="200"/><text class="n-id" x="653" y="213">.yaml</text><use xlink:href="#f-dbml" href="#f-dbml" x="690" y="200"/><text class="n-id" x="711" y="213">.dbml</text>
+      <text class="n-sub" x="586" y="231">domain, screens, kit, ADRs</text>
+      <text class="n-state" x="586" y="248">ready_for_review</text>
+
+      <rect class="card" x="816" y="150" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="984" y="158"/>
+      <text class="n-name" x="830" y="176">reviewing-system-</text>
+      <text class="n-name" x="830" y="192">design</text>
+      <text class="n-verb" x="830" y="211">Review in another session</text>
+      <use xlink:href="#f-test" href="#f-test" x="830" y="217"/><text class="n-id" x="851" y="230">check</text><use xlink:href="#f-md" href="#f-md" x="900" y="217"/><text class="n-id" x="921" y="230">review.md</text>
+      <text class="n-state" x="830" y="248">approved · RV-001</text>
+
+      <rect class="card" x="1060" y="150" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="1228" y="158"/>
+      <text class="n-name" x="1074" y="176">writing-build-plan</text>
+      <text class="n-verb" x="1074" y="194">Split into slices</text>
+      <use xlink:href="#f-md" href="#f-md" x="1074" y="200"/><text class="n-id" x="1095" y="213">plan.md</text><use xlink:href="#f-html" href="#f-html" x="1156" y="200"/><text class="n-id" x="1177" y="213">site</text>
+      <text class="n-sub"  x="1074" y="229">a test per screen and state</text>
+      <text class="n-sub"  x="1074" y="246">pending items in "Stop if"</text>
+
+      <rect class="card-t" x="1304" y="150" width="196" height="112" rx="7"/>
+      <text class="n-verb" x="1318" y="176">The plan remains</text>
+      <text class="n-sub"  x="1318" y="196">M01: the kit, with 2+ UI</text>
+      <text class="n-sub"  x="1318" y="213">areas</text>
+      <text class="n-sub"  x="1318" y="232">M02…Mnn: vertical slices</text>
+      <text class="n-sub"  x="1318" y="249">with AC, TST and "Stop if"</text>
+
+      <line class="ed-main" x1="280"  y1="206" x2="322"  y2="206" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="524"  y1="206" x2="566"  y2="206" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="768"  y1="206" x2="810"  y2="206" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="1012" y1="206" x2="1054" y2="206" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="1256" y1="206" x2="1298" y2="206" marker-end="url(#ar-blue)"/>
+
+      <rect class="card-g" x="206" y="318" width="196" height="100" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="374" y="326"/>
+      <text class="n-name" x="220" y="342">discovering-product</text>
+      <text class="n-verb" x="220" y="360">Research and decide</text>
+      <use xlink:href="#f-md" href="#f-md" x="220" y="366"/><text class="n-id" x="241" y="379">findings.md</text><use xlink:href="#f-html" href="#f-html" x="330" y="366"/><text class="n-id" x="351" y="379">book</text>
+      <text class="n-note" x="220" y="398">optional: when the brief asks</text>
+      <text class="n-note" x="220" y="412">for research</text>
+      <polyline class="ed-main" points="182,262 182,368 200,368" marker-end="url(#ar-blue)"/>
+      <text class="e-lab halo" x="190" y="296" fill="var(--az-blue)">Needs discovery</text>
+      <polyline class="ed-main" points="402,368 426,368 426,268" marker-end="url(#ar-blue)"/>
+      <text class="e-lab halo" x="436" y="296" fill="var(--az-blue)">Ready for PRD</text>
+
+      <rect class="card" x="816" y="318" width="196" height="100" rx="7"/>
+      <text class="n-name" x="830" y="342">reconciling-system-</text>
+      <text class="n-name" x="830" y="358">design</text>
+      <text class="n-verb" x="830" y="377">Fix what is serious</text>
+      <text class="n-sub"  x="830" y="395">BLOCKER and MAJOR only</text>
+      <text class="n-note" x="830" y="412">at most 3 cycles per baseline</text>
+      <line class="ed-loop" x1="880" y1="262" x2="880" y2="312" marker-end="url(#ar-purp)"/>
+      <text class="e-lab halo" x="870" y="296" fill="var(--az-purple)" text-anchor="end">needs_reconciliation</text>
+      <line class="ed-loop" x1="948" y1="318" x2="948" y2="268" marker-end="url(#ar-purp)"/>
+      <text class="e-lab halo" x="958" y="296" fill="var(--az-purple)">ready_for_verification</text>
+
+      <polyline class="ed-main" points="1402,262 1402,485 150,485 150,594" marker-end="url(#ar-blue)"/>
+      <text class="e-lab halo" x="780" y="489" fill="var(--az-blue)" text-anchor="middle">one slice at a time</text>
+
+      <rect class="zone-t" x="60" y="500" width="1464" height="430" rx="9"/>
+      <use xlink:href="#b-build" href="#b-build" x="166" y="508"/><text class="z-title halo" x="202" y="530" fill="var(--az-teal)">2 · Build</text>
+      <text class="z-sub" x="314" y="530">with compact-change-skills, one slice or standalone change at a time</text>
+
+      <rect class="card" x="84" y="600" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="252" y="608"/>
+      <text class="n-name" x="98" y="626">shaping-change</text>
+      <text class="n-verb" x="98" y="644">Size the change</text>
+      <use xlink:href="#f-folder" href="#f-folder" x="98" y="650"/><text class="n-id" x="119" y="663">docs/changes/…</text>
+      <text class="n-sub" x="98" y="680">size and risk</text>
+      <text class="n-sub"  x="98" y="698">any increment trigger?</text>
+
+      <rect class="card-g" x="328" y="600" width="196" height="112" rx="7"/>
+      <text class="n-name" x="342" y="626">auditing-change</text>
+      <text class="n-verb" x="342" y="644">Audit what exists</text>
+      <use xlink:href="#f-md" href="#f-md" x="342" y="650"/><text class="n-id" x="363" y="663">audit.md</text>
+      <text class="n-note" x="342" y="686">optional: strict or critical,</text>
+      <text class="n-note" x="342" y="700">or an unknown fact</text>
+
+      <rect class="card" x="572" y="600" width="196" height="112" rx="7"/>
+      <text class="n-name" x="586" y="626">writing-change-spec</text>
+      <text class="n-verb" x="586" y="644">Fix what gets done</text>
+      <use xlink:href="#f-md" href="#f-md" x="586" y="650"/><text class="n-id" x="607" y="663">spec.md</text>
+      <text class="n-sub"  x="586" y="679">impact on the design</text>
+      <text class="n-state" x="586" y="698">Ready for implementation</text>
+
+      <rect class="card-g" x="816" y="600" width="196" height="112" rx="7"/>
+      <text class="n-name" x="830" y="626">writing-change-plan</text>
+      <text class="n-verb" x="830" y="644">Split the work</text>
+      <use xlink:href="#f-md" href="#f-md" x="830" y="650"/><text class="n-id" x="851" y="663">plan.md</text>
+      <text class="n-note" x="830" y="686">optional: several writers</text>
+      <text class="n-note" x="830" y="700">or a staged migration</text>
+
+      <rect class="card" x="1060" y="600" width="196" height="112" rx="7"/>
+      <text class="n-name" x="1074" y="626">implementing-change</text>
+      <text class="n-verb" x="1074" y="644">Implement</text>
+      <use xlink:href="#f-test" href="#f-test" x="1074" y="650"/><text class="n-id" x="1095" y="663">tests</text><use xlink:href="#f-code" href="#f-code" x="1144" y="650"/><text class="n-id" x="1165" y="663">code</text>
+      <text class="n-sub"  x="1074" y="679">updates the design</text>
+      <text class="n-sub"  x="1074" y="696">artifacts it touches</text>
+
+      <rect class="card" x="1304" y="600" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="1472" y="608"/>
+      <text class="n-name" x="1318" y="626">verifying-change</text>
+      <text class="n-verb" x="1318" y="644">Verify in another session</text>
+      <use xlink:href="#f-md" href="#f-md" x="1318" y="650"/><text class="n-id" x="1339" y="663">verification.md</text>
+      <use xlink:href="#f-phone" href="#f-phone" x="1318" y="667"/><text class="n-id" x="1339" y="680">full map</text>
+      <text class="n-state" x="1318" y="698">Pass + Accepted</text>
+
+      <line class="ed-main" x1="280"  y1="656" x2="322"  y2="656" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="524"  y1="656" x2="566"  y2="656" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="768"  y1="656" x2="810"  y2="656" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="1012" y1="656" x2="1054" y2="656" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="1256" y1="656" x2="1298" y2="656" marker-end="url(#ar-blue)"/>
+
+      <polyline class="ed-loop" points="1460,600 1460,550 214,550 214,594" marker-end="url(#ar-purp)"/>
+      <text class="e-lab halo" x="820" y="554" fill="var(--az-purple)" text-anchor="middle">Pass and accepted: next slice</text>
+      <polyline class="ed-loop" points="1330,600 1330,580 1158,580 1158,594" marker-end="url(#ar-purp)"/>
+      <text class="e-lab halo" x="1244" y="584" fill="var(--az-purple)" text-anchor="middle">Fail: at most 3 rounds</text>
+
+      <rect class="card-p" x="1060" y="788" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="1228" y="796"/>
+      <use xlink:href="#f-kit" href="#f-kit" x="1074" y="801"/><text class="n-verb" x="1098" y="814">A kit piece</text>
+      <text class="n-sub"  x="1074" y="834">is missing: a change that</text>
+      <text class="n-sub"  x="1074" y="851">writes only to the kit, accepted</text>
+      <text class="n-sub" x="1074" y="868">by its owner</text><text class="n-note" x="1074" y="888">then the slice resumes</text>
+      <line class="ed-side" x1="1158" y1="712" x2="1158" y2="782" marker-end="url(#ar-grey)"/>
+
+      <rect class="card-p" x="1304" y="788" width="196" height="112" rx="7"/>
+      <text class="n-verb" x="1318" y="814">Contract gap</text>
+      <text class="n-sub"  x="1318" y="834">the design leaves a case open:</text>
+      <text class="n-sub"  x="1318" y="851">its artifact is fixed through</text>
+      <text class="n-sub"  x="1318" y="868">its own change</text>
+      <text class="n-note" x="1318" y="888">meanwhile: Blocked</text>
+      <line class="ed-side" x1="1402" y1="712" x2="1402" y2="782" marker-end="url(#ar-grey)"/>
+
+      <line class="ed-main" x1="182" y1="712" x2="182" y2="1004" marker-end="url(#ar-blue)"/>
+      <text class="e-lab halo" x="194" y="820" fill="var(--az-blue)">a trigger fires</text>
+      <text class="e-lab halo" x="194" y="835" fill="var(--az-blue)">and the user accepts</text>
+
+      <rect class="zone-g" x="60" y="950" width="1464" height="244" rx="9"/>
+      <use xlink:href="#b-add" href="#b-add" x="200" y="958"/><text class="z-title halo" x="236" y="980" fill="var(--az-grey)">3 · Add something significant</text>
+      <text class="z-sub" x="470" y="980">increment mode: new area, lifecycle, external service, trust boundary or operational row</text>
+
+      <rect class="card" x="84" y="1010" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="252" y="1018"/>
+      <text class="n-name" x="98" y="1036">designing-system</text>
+      <text class="n-verb" x="98" y="1054">Design only what it touches</text>
+      <use xlink:href="#f-md" href="#f-md" x="98" y="1060"/><text class="n-id" x="119" y="1073">brief.md</text><use xlink:href="#f-folder" href="#f-folder" x="180" y="1060"/><text class="n-id" x="201" y="1073">folder</text>
+      <use xlink:href="#f-md" href="#f-md" x="98" y="1077"/><text class="n-id" x="119" y="1090">domain/&lt;area&gt;.md</text>
+      <text class="n-sub"  x="98" y="1106">walks every operational row</text>
+
+      <rect class="card" x="328" y="1010" width="196" height="112" rx="7"/>
+      <use xlink:href="#ic-user" href="#ic-user" x="496" y="1018"/>
+      <text class="n-name" x="342" y="1036">reviewing-system-</text>
+      <text class="n-name" x="342" y="1052">design</text>
+      <text class="n-verb" x="342" y="1071">Review the new baseline</text>
+      <text class="n-sub"  x="342" y="1089">RV-n+1, with reconcile</text>
+      <text class="n-state" x="342" y="1108">approved</text>
+
+      <rect class="card" x="572" y="1010" width="196" height="112" rx="7"/>
+      <text class="n-name" x="586" y="1036">writing-build-plan</text>
+      <text class="n-verb" x="586" y="1054">Append slices at the end</text>
+      <use xlink:href="#f-md" href="#f-md" x="586" y="1060"/><text class="n-id" x="607" y="1073">plan.md</text>
+      <text class="n-sub" x="586" y="1090">keeps the numbering</text><text class="n-sub" x="586" y="1106">of existing milestones</text>
+
+      <line class="ed-main" x1="280" y1="1066" x2="322" y2="1066" marker-end="url(#ar-blue)"/>
+      <line class="ed-main" x1="524" y1="1066" x2="566" y2="1066" marker-end="url(#ar-blue)"/>
+
+      <rect class="inner" x="816" y="1010" width="684" height="112" rx="7"/>
+      <text class="n-verb" x="836" y="1036">When no increment is needed</text>
+      <text class="n-sub"  x="836" y="1056">A client variant that only configures an existing area stays an ordinary change,</text>
+      <text class="n-sub"  x="836" y="1073">unless it brings a new external service. If the user declines the increment,</text>
+      <text class="n-sub"  x="836" y="1090">their quote is recorded and the change follows the normal route.</text>
+      <text class="n-note" x="836" y="1110">Any step can end in Blocked or Escalate: work stops and the user decides.</text>
+
+      <polyline class="ed-loop" points="670,1122 670,1160 42,1160 42,656 78,656" marker-end="url(#ar-purp)"/>
+      <text class="e-lab halo" x="54" y="905" fill="var(--az-purple)" text-anchor="middle" transform="rotate(-90 54 905)">each new slice returns as an ordinary change</text>
+
+      <line x1="32" y1="1210" x2="1528" y2="1210" stroke="var(--dg-rule)" stroke-width="1"/>
+      <line class="ed-main" x1="52" y1="1240" x2="98" y2="1240" marker-end="url(#ar-blue)"/>
+      <text class="lg-lab" x="108" y="1244">main path</text>
+      <line class="ed-loop" x1="262" y1="1240" x2="308" y2="1240" marker-end="url(#ar-purp)"/>
+      <text class="lg-lab" x="318" y="1244">return or loop</text>
+      <line class="ed-side" x1="462" y1="1240" x2="508" y2="1240" marker-end="url(#ar-grey)"/>
+      <text class="lg-lab" x="518" y="1244">side exit</text>
+      <rect class="card-g" x="654" y="1230" width="34" height="20" rx="4"/>
+      <text class="lg-lab" x="698" y="1244">optional step</text>
+      <rect class="card-t" x="832" y="1230" width="34" height="20" rx="4"/>
+      <text class="lg-lab" x="876" y="1244">record that remains</text>
+      <use xlink:href="#ic-user" href="#ic-user" x="1036" y="1230"/>
+      <text class="lg-lab" x="1064" y="1244">the user decides, quote recorded</text>
+      <text class="n-state" x="1300" y="1244">Status</text>
+      <text class="lg-lab" x="1350" y="1244">it leaves</text>
+
+      <use xlink:href="#f-md" href="#f-md" x="52" y="1263"/><text class="lg-lab" x="76" y="1277">document .md</text><use xlink:href="#f-yaml" href="#f-yaml" x="212" y="1263"/><text class="lg-lab" x="236" y="1277">API contract .yaml</text><use xlink:href="#f-dbml" href="#f-dbml" x="412" y="1263"/><text class="lg-lab" x="436" y="1277">data .dbml</text><use xlink:href="#f-html" href="#f-html" x="572" y="1263"/><text class="lg-lab" x="596" y="1277">page .html</text><use xlink:href="#f-folder" href="#f-folder" x="732" y="1263"/><text class="lg-lab" x="756" y="1277">change folder</text><use xlink:href="#f-test" href="#f-test" x="932" y="1263"/><text class="lg-lab" x="956" y="1277">tests or check</text><use xlink:href="#f-code" href="#f-code" x="1112" y="1263"/><text class="lg-lab" x="1136" y="1277">code</text><use xlink:href="#f-phone" href="#f-phone" x="1232" y="1263"/><text class="lg-lab" x="1256" y="1277">phone screenshot</text><use xlink:href="#f-kit" href="#f-kit" x="1432" y="1263"/><text class="lg-lab" x="1456" y="1277">kit</text>
+    </svg>

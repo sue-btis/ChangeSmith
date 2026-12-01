@@ -84,10 +84,11 @@ Conditional:
 - DBML if persistent structured data exists;
 - OpenAPI if an HTTP API contract exists;
 - AsyncAPI if asynchronous/event contracts exist;
-- Mermaid for non-trivial user/system flows;
-- HTML prototype when visual interaction is important enough to validate;
+- screens and a shared UI kit when the product has a user interface, with a kit milestone first when two or more areas have one;
+- Mermaid sequences for non-obvious interactions across containers;
+- throwaway HTML mocks, loading the kit's tokens, when the visual direction is open;
 - ADRs only for consequential technical decisions with real alternatives/trade-offs;
-- `docs/design/architecture/quality-attributes.md` when NFRs need a design response and verification evidence (security, reliability, performance, deployment, observability, cost, on-device measurement).
+- `docs/design/architecture/quality-attributes.md` for every system someone other than its developer runs or uses: it always holds the Operational baseline (`designing-system` step 6), plus the NFR sections that need a design response.
 
 ## 5. Existing System (Retroactive Package)
 
@@ -97,6 +98,10 @@ When the package describes a system that already exists:
 - record in the brief the current state with `path:line` evidence and the documents the package will supersede;
 - mark the manifest later with the optional retroactive fields (see `designing-system/references/manifest-template.yaml`);
 - list each drift between code and target design in the brief (`DR-001`, what differs, `path:line`, requirement IDs it affects), or turn it into a product decision (PD) in the PRD. It is never a review finding; `writing-build-plan` §3 later copies each drift into the "Stop if" of the milestone that fixes it.
+
+## 5a. Design Increment
+
+In `designing-system` Increment Mode, write the increment brief as `brief.md` in the increment's change folder (`docs/changes/<date>-<slug>/`, created here when the user opened the increment directly). It holds only what the package does not already say: the triggers that fired, the area, the problem, users and outcomes of the increment, its scope and non-goals, new domain language, decisions, and a "Canonical Design Impact" section listing the authorities the increment touches and the Operational baseline rows it changes or leaves pending. Its status follows §6.
 
 ## 6. Output
 
