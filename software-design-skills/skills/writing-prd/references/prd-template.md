@@ -55,7 +55,7 @@ Status: Ready for system design | Blocked | Escalate
 <measurable target or scenario>
 
 ## 9. Business Rules and Invariants
-- BR-001 — <rule that must remain true>
+- BR-001 (<relations | permissions | visibility | calculations | lifecycle | constraints>) — <rule in its family's shape, §2>
 
 ## 10. Product / UX Principles
 - UX-001 — <concrete, decidable rule>

@@ -23,6 +23,18 @@ const SEVERITIES = new Set(["BLOCKER", "MAJOR", "MINOR", "NOTE"]);
 const FINDING_STATUSES = new Set([
   "OPEN", "READY_FOR_VERIFICATION", "RESOLVED", "ACCEPTED", "INVALID", "BLOCKED",
 ]);
+const OPERATIONAL_TOPICS = [
+  "hosting", "dns", "tls", "secrets", "identity", "sensitive-data", "observability", "backups", "ci-cd",
+  "external-services", "cross-repo",
+];
+// A pending value opens a cell or a value, or is marked inside prose as a capitalized label
+// ("**Por confirmar**: …") or with emphasis ("*to confirm*"); plain words in a sentence ("press Save to confirm.") are prose.
+const PENDING_VALUE =
+  /(?:^\s*(?:[-*+]\s+)?|\||:|\()\s*["'*]*((?:to confirm|por confirmar)(?:\s*:[^|\n)]*|["'*]*\s*(?=$|\||\))))/gi;
+const PENDING_LABEL = /(?:\*\*|__)?(?:To confirm|Por confirmar)(?:\*\*|__)?\s*:[^|\n)]*/g;
+const PENDING_EMPHASIS = /[*_]{1,2}(?:to confirm|por confirmar)[*_]{1,2}[^|\n)]*/gi;
+const PENDING_PARTS = /^(?:to confirm|por confirmar):\s*(\S.*?)\s*·\s*(?:before|antes de)\s+(\S.*?)\s*$/i;
+const MILESTONE = /^M-?(\d+)$/i;
 const PRD_ID = /\b(?:FR|NFR|BR|CON|PD)-\d{3}\b/g;
 const ADR_ID = /\bADR-\d{3}\b/g;
 const SKIPPED_DIRS = new Set(["node_modules", ".git"]);
@@ -95,7 +107,19 @@ function tableRows(markdown, headingPattern) {
     .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim().replace(/^`|`$/g, "")));
 }
 
-const pending = (cell) => /^to confirm\b/i.test(cell ?? "");
+const pending = (cell) => /^(?:to confirm|por confirmar)\b/i.test(cell ?? "");
+const milestoneNumber = (id) => Number(id.match(MILESTONE)?.[1] ?? NaN);
+
+function stopIfText(plan) {
+  const kept = [];
+  let inside = false;
+  for (const line of plan.split(/\r?\n/)) {
+    if (/^\s*(?:[-*]\s*)?\**stop if\b/i.test(line)) inside = true;
+    else if (inside && (!line.trim() || /^#/.test(line))) inside = false;
+    if (inside) kept.push(line);
+  }
+  return kept.join("\n").toLowerCase();
+}
 
 function checkArchitecture(text, viewText, viewLabel, fail) {
   const containers = tableRows(text, /^## Containers\b/);
@@ -135,6 +159,66 @@ function checkArchitecture(text, viewText, viewLabel, fail) {
   for (const id of drawnNodes) if (!ids.has(id)) fail("architecture-view", `${viewLabel} draws ${id}, which is not a person or container`);
   for (const edge of edges) if (!drawnEdges.has(edge)) fail("architecture-view", `${viewLabel} does not draw relation ${edge.replace(">", " -> ")}`);
   for (const edge of drawnEdges) if (!edges.has(edge)) fail("architecture-view", `${viewLabel} draws ${edge.replace(">", " -> ")}, which is not a relation`);
+  const deployment = markup.match(/<svg\b[^>]*\bdata-view="deployment"[\s\S]*?<\/svg>/)?.[0];
+  if (deployment) {
+    const deployed = new Set([...deployment.matchAll(/data-node="([^"]+)"/g)].map((m) => m[1]));
+    for (const [id] of containers) {
+      if (!deployed.has(id)) fail("deployment-view", `${viewLabel} deployment view does not draw ${id}`);
+    }
+  }
+}
+
+function checkOperationalBaseline(text, fail) {
+  const rows = tableRows(text, /^## Operational baseline\b/);
+  if (rows.length === 0) {
+    fail("operational-baseline", "quality-attributes has no Operational baseline table");
+    return;
+  }
+  const topics = new Set();
+  for (const [topic, decision = "", source = ""] of rows) {
+    topics.add(topic);
+    if (/^not applicable\b/i.test(decision)) {
+      if (!/^not applicable:\s*\S/i.test(decision)) fail("operational-baseline", `${topic}: not applicable without a reason`);
+    } else if (!/^(?:to confirm|por confirmar)\b/i.test(decision) && (!decision || !source)) {
+      fail("operational-baseline", `${topic}: a decided row needs its decision and source`);
+    }
+  }
+  for (const topic of OPERATIONAL_TOPICS) {
+    if (!topics.has(topic)) fail("operational-baseline", `missing topic ${topic}`);
+  }
+}
+
+// A pending value names its milestone or event so the plan can hold that milestone until someone confirms it.
+function checkPendingValues(files, adrFiles, plan, milestoneAccepted, label, fail) {
+  const planMilestones = new Set([...(plan ?? "").matchAll(/\bM-?(\d+)\b/g)].map((m) => Number(m[1])));
+  const stopIf = plan === null ? "" : stopIfText(plan);
+  for (const file of files) {
+    const isAdr = adrFiles.has(file);
+    for (const line of read(file).split(/\r?\n/)) {
+      const found = new Map();
+      for (const m of line.matchAll(PENDING_VALUE)) found.set(m.index + m[0].indexOf(m[1]), m[1]);
+      for (const m of [...line.matchAll(PENDING_LABEL), ...line.matchAll(PENDING_EMPHASIS)]) {
+        if (![...found.keys()].some((i) => Math.abs(i - m.index) <= 2)) found.set(m.index, m[0]);
+      }
+      for (const raw of found.values()) {
+        const value = raw.replace(/\*|__|^_/g, "").replace(/["'\s]+$/, "");
+        const where = `${label(file)}: "${value.slice(0, 80)}"`;
+        if (isAdr && !/^\s*\|/.test(line)) fail("pending", `${where} is a pending value in ADR prose; move it to a table row`);
+        const parts = value.match(PENDING_PARTS);
+        if (!parts) {
+          fail("pending", `${where} needs an owner and a milestone or event: "to confirm: <who> · before <M## or event>"`);
+          continue;
+        }
+        const before = parts[2].replace(/[.;,]$/, "");
+        if (MILESTONE.test(before)) {
+          if (milestoneAccepted(milestoneNumber(before))) fail("pending", `${where} is still open but ${before} was accepted`);
+          if (plan !== null && !planMilestones.has(milestoneNumber(before))) fail("pending", `${where} names ${before}, which the plan does not have`);
+        } else if (plan !== null && !stopIf.includes(before.toLowerCase())) {
+          fail("pending", `${where} waits for "${before}", which no "Stop if" of the plan names`);
+        }
+      }
+    }
+  }
 }
 
 function changesDir(root, folder) {
@@ -281,6 +365,27 @@ export function checkPackage(root) {
       if (!FINDING_STATUSES.has(value)) fail("enums", `review ledger status not in English enum: ${value}`);
     }
   }
+
+  const qualityPath = pathOf("quality_attributes");
+  if (qualityPath) {
+    const qualityText = read(qualityPath);
+    if (qualityText !== null) checkOperationalBaseline(qualityText, fail);
+  } else if (!manifest.notApplicable.includes("quality_attributes")) {
+    fail("operational-baseline", "quality_attributes is neither an authority nor marked not applicable");
+  }
+
+  const changeDir = changesDir(root, manifest.changeFolders);
+  const milestoneAccepted = (number) => {
+    if (!existsSync(changeDir)) return false;
+    return readdirSync(changeDir)
+      .filter((name) => [...name.matchAll(/(?:^|[-_.\s/])M-?(\d+)(?=$|[-_.\s])/gi)].some((m) => Number(m[1]) === number))
+      .some((name) => {
+        const verification = read(join(changeDir, name, "verification.md")) ?? "";
+        return /^Verdict:\s*Pass\b/m.test(verification) && /^Acceptance:\s*Accepted\b/m.test(verification);
+      });
+  };
+  const authorityFiles = ["product", ...authorityKeys].flatMap((key) => filesUnder(pathOf(key)));
+  checkPendingValues(authorityFiles, adrSet, plan, milestoneAccepted, label, fail);
 
   return { skipped: false, schema: manifest.schema, errors };
 }

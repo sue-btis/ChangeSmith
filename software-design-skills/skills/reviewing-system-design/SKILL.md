@@ -40,6 +40,11 @@ Before reading the package for meaning, run:
 2. Every command listed under `checks:` in the manifest.
 3. The official validator of each artifact present, when available: an OpenAPI linter, `@dbml/core` for DBML, and the Structurizr CLI for an `architecture.dsl` from a package older than 1.6.0.
 
+In a New Baseline Review, also run:
+
+4. For a source the manifest declares as `derived_from` a running system, regenerate it as the manifest says and diff it against the committed copy; a difference is a finding owned by that source.
+5. `git diff --numstat <approval>.. -- <contract>` for each contract, where `<approval>` is the newest commit listed by `git log --format=%H -S'status: approved' -- docs/spec/manifest.yaml` whose manifest still reads `status: approved` (`git show <sha>:docs/spec/manifest.yaml`). When removed lines exceed half the added lines and the brief or spec declares no removal or rewording that explains them, the increment reordered the contract instead of appending: a `MINOR` finding owned by that contract.
+
 Record each command and its result in the ledger. Each failure becomes a finding owned by the artifact it names. Do not spend review effort on what these checks already cover.
 
 In a retroactive package, a drift between code and target design is not a finding: it belongs in the brief's drift list, against the requirement IDs it affects, or in a PRD §15 decision (routing rule: `writing-build-plan` §3). Record a finding only when a drift has neither.
@@ -200,12 +205,14 @@ Whatever the exit, record in each open `BLOCKER` or `MAJOR` finding the requirem
 A new baseline opens only when the package changes materially after approval, such as:
 
 - major PRD scope/behavior change;
-- new integration or trust/security boundary;
+- new area (a row of the domain's `## Areas` table);
+- new integration, external dependency or host, or trust/security boundary;
 - material domain lifecycle change;
+- a change to a row of the Operational baseline;
 - consequential architecture replacement;
 - explicit request from the user for a new baseline.
 
-The user decides to open it; the session acting on that decision sets `review.baseline_id` to the next identifier (`RV-n+1`) and the manifest to `ready_for_review`. Its review covers the impact of the change plus global contradictions. A redesign too broad to bound is a compact-change `escalate`, not a new baseline.
+`compact-change-skills:shaping-change` checks these same triggers on every change and proposes `designing-system` Increment Mode for a match. The user decides to open it; the session acting on that decision sets `review.baseline_id` to the next identifier (`RV-n+1`) and the manifest to `ready_for_review`, or to `draft` while an increment is still being designed (`designing-system` Increment Mode moves it to `ready_for_review` at the end). Its review covers the impact of the change plus global contradictions. A redesign too broad to bound is a compact-change `escalate`, not a new baseline.
 
 ## 6. Objective Approval Threshold
 

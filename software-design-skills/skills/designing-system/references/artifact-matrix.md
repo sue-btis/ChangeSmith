@@ -7,7 +7,7 @@
 | Architecture structure | `architecture.md` | Standard/complex or useful compact | PRD |
 | Architecture view | `diagram.html` (a view, not an authority) | With `architecture.md` | nowhere: it only draws `architecture.md` |
 | Technical rationale | ADR | Consequential decision | PRD/contracts |
-| NFR design response, tradeoffs, threats, capacity, operations, architecture rules | `quality-attributes.md` | An NFR needs a design response or the system runs unattended | PRD (targets stay in the PRD) |
+| Operational baseline, NFR design response, tradeoffs, threats, capacity, operations, architecture rules | `quality-attributes.md` | Someone other than its developer runs or uses the system | PRD (targets stay in the PRD) |
 | Persistent schema | `schema.dbml` | Structured persistence exists | PRD/domain prose |
 | HTTP contract | `openapi.yaml` | HTTP API exists | PRD/ADR |
 | Async/event contract | `asyncapi.yaml` | Async/event boundary exists | PRD/ADR |
