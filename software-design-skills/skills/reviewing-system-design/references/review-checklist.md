@@ -43,6 +43,7 @@ Use this checklist comprehensively during a baseline review. During a new-baseli
 - [ ] Dependencies respect boundaries.
 - [ ] Architecture complexity is justified by requirements.
 - [ ] Failure, recovery, deployment, observability, and security concerns are covered proportional to documented risk and NFRs.
+- [ ] Every Operational baseline row is decided, not applicable for a reason that holds, or pending with an owner and a milestone or event; in an increment, every row the increment changes is recorded in its Canonical Design Impact.
 - [ ] Decisions that trade one quality attribute for another are listed as tradeoffs.
 - [ ] Every trust-boundary crossing has its threats with a mitigation or a risk the user accepted with their quote.
 - [ ] Capacity and cost estimates exist for the chosen shape, each labeled measured or assumed.

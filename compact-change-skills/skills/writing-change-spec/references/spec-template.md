@@ -100,6 +100,8 @@ Excluded:
 - Update: <authoritative artifacts>
 - Preserve: <authoritative artifacts>
 - Supersede only with approved decision: <artifact/decision>
+- Operational baseline: unchanged | <row>: <new decision or pending value>
+- Design increment: none | <triggers that fired> → <increment change folder>
 
 ## Other Repositories
 - <repository>: <contract affected>; integration verified by <who/where>
@@ -204,6 +206,8 @@ If no stakeholder decision was required, write `None.`
 - Update with implementation: <authoritative artifacts>
 - Preserve unchanged: <authoritative artifacts>
 - Supersede only through approved `DEC-*`/ADR: <items>
+- Operational baseline: unchanged | <row>: <new decision or pending value>
+- Design increment: none | <triggers that fired> → <increment change folder>
 
 ### Other Repositories
 - <repository>: <contract affected>; integration verified by <who/where> | None

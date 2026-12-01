@@ -64,7 +64,7 @@ The page holds one view per question, each a `<section class="view">` with its o
 | `components` | How one container is organized inside | When an architecture rule in `quality-attributes.md` names its components |
 | `deployment` | Where each piece runs, per node or environment | When one container runs in several places or environments; otherwise the zones of `containers` already answer it |
 
-In the `containers` view, every box that stands for a person or container carries `data-node="<ID>"` and every arrow that stands for a relation carries `data-edge="<From>><To>"`, with the IDs of the inventory. In design mode the package verifier compares that view with `architecture.md`, so the diagram cannot drift from the authority unnoticed. The other views summarize it: everything they show must be true of the tables, and the reviewer checks them by reading.
+In the `containers` view, every box that stands for a person or container carries `data-node="<ID>"` and every arrow that stands for a relation carries `data-edge="<From>><To>"`, with the IDs of the inventory. In design mode the package verifier compares that view with `architecture.md`, so the diagram cannot drift from the authority unnoticed. A `deployment` view also gives every container's box its `data-node`, and the verifier checks that it draws every container, so a new external host reaches the deployment too. The other views summarize it: everything they show must be true of the tables, and the reviewer checks them by reading.
 
 The step is done when every item of the checklist at the end of `references/visual-system.md` holds.
 

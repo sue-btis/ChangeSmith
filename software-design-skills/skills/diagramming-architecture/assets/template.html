@@ -44,7 +44,9 @@
     Every box that stands for a container carries data-node="<ID>" and every
     arrow that stands for a relation carries data-edge="<From>><To>", with the
     IDs of architecture.md, in the containers view. The package verifier
-    compares both sets there; the other views are summaries.
+    compares both sets there. A deployment view also carries data-node on
+    every container, and the verifier checks that none is missing; the
+    other views are summaries.
 
   Leave corridors between zones and route arrows through them. End each arrow
   4 to 8 px before the target edge so the arrowhead has room.

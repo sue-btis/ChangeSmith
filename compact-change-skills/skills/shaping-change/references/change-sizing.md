@@ -48,6 +48,19 @@ Use `escalate` only when the work cannot be safely bounded by this workflow:
 
 A dependency on another repository whose owner and contract are clear is not an escalation. Record it in the spec's "Other Repositories" section.
 
+## Design Increment
+
+Applies only when the repository declares an `approved` canonical design manifest. The change is a design increment when it does any of these:
+
+- adds an area: one missing from the `## Areas` table of the manifest's domain authority (`domain.md`, or `domain/shared.md`);
+- adds or changes an entity's lifecycle;
+- adds an external dependency or host the system calls;
+- adds or moves a trust boundary (users, secrets, money, personal data, external input);
+- changes a row of the Operational baseline in `quality-attributes.md`;
+- matches any other `software-design-skills:reviewing-system-design` "New baseline" trigger.
+
+A client variant that only configures an existing area is not an increment unless it brings a new external dependency.
+
 ## Artifact Triggers
 
 Always: `spec.md` and `verification.md`.

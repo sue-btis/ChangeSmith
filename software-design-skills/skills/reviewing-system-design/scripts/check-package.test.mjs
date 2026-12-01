@@ -23,6 +23,9 @@ authoritative_sources:
   architecture_decisions:
     path: docs/design/architecture/adr/
     owns: [technical_decision_rationale]
+  quality_attributes:
+    path: docs/design/architecture/quality-attributes.md
+    owns: [operations]
   http_api:
     path: docs/design/api/openapi.yaml
     owns: [http_contract]
@@ -33,6 +36,16 @@ not_applicable:
 change_folders: docs/changes/
 `;
 
+const TOPICS = [
+  "hosting", "dns", "tls", "secrets", "identity", "sensitive-data", "observability", "backups", "ci-cd",
+  "external-services", "cross-repo",
+];
+
+function operationalBaseline(rows = {}) {
+  const lines = TOPICS.map((topic) => rows[topic] ?? `| \`${topic}\` | decided | ADR-001 |`);
+  return `# Quality attributes\n\n## Operational baseline\n| Topic | Decision | Source |\n|---|---|---|\n${lines.join("\n")}\n`;
+}
+
 const VALID = {
   "docs/spec/manifest.yaml": MANIFEST,
   "docs/product/prd.md": "# PRD\n\n### FR-001\nA.\n### FR-002\nB.\n\n## 12. MVP Scope\n- FR-001, FR-002 — core\n\n## 13. Success\n",
@@ -40,6 +53,7 @@ const VALID = {
   "docs/design/architecture/adr/ADR-001-store.md":
     "# ADR-001\n\nStatus: Accepted\nAccepted by: Alex, 2026-10-19, «va»\n",
   "docs/design/review.md": "## Findings\n- Severity: `MAJOR`\n- Status: `RESOLVED`\n",
+  "docs/design/architecture/quality-attributes.md": operationalBaseline(),
   "docs/build/plan.md": "# Plan\n\nBaseline: RV-001\n\n## Milestone M01\n- FR-001\n- FR-002\n",
 };
 
@@ -275,9 +289,9 @@ test("relations to unknown containers and values outside the enums are reported"
   assert.match(errors, /web: state not exists\/to_create: nuevo/);
 });
 
-test("a pending cell is accepted in an enum column", () => {
+test("a pending cell with owner and milestone is accepted in an enum column", () => {
   const errors = architectureErrors({
-    "docs/design/architecture/architecture.md": ARCHITECTURE.replace("| outside | exists |", "| to confirm: shared tenant? | exists |"),
+    "docs/design/architecture/architecture.md": ARCHITECTURE.replace("| outside | exists |", "| to confirm: Alex · before M01 | exists |"),
   });
   assert.equal(errors, "");
 });
@@ -300,6 +314,147 @@ test("with views, only the containers view is compared with the tables", () => {
 test("a page with views but no containers view is reported", () => {
   const context = '<svg data-view="context" viewBox="0 0 10 10"></svg>';
   assert.match(architectureErrors({ "docs/design/architecture/diagram.html": context }), /has views but no data-view="containers"/);
+});
+
+test("a deployment view must draw every container", () => {
+  const containers = DIAGRAM.replace("<svg ", '<svg data-view="containers" ');
+  const deployment = '<svg data-view="deployment" viewBox="0 0 10 10"><rect data-node="web"/><rect data-node="api"/></svg>';
+  const errors = architectureErrors({ "docs/design/architecture/diagram.html": containers + deployment });
+  assert.match(errors, /\[deployment-view\] .*deployment view does not draw idp/);
+  assert.doesNotMatch(errors, /deployment view does not draw user/);
+});
+
+test("the operational baseline needs every topic, a source when decided, and a reason when not applicable", () => {
+  const quality = operationalBaseline({
+    dns: "| `dns` | not applicable | |",
+    tls: "| `tls` | nginx on the VM | |",
+  }).replace("| `cross-repo` | decided | ADR-001 |\n", "");
+  const errors = errorsFor({ "docs/design/architecture/quality-attributes.md": quality });
+  assert.match(errors, /\[operational-baseline\] dns: not applicable without a reason/);
+  assert.match(errors, /\[operational-baseline\] tls: a decided row needs its decision and source/);
+  assert.match(errors, /\[operational-baseline\] missing topic cross-repo/);
+});
+
+test("quality attributes must be an authority or marked not applicable", () => {
+  const withoutQuality = MANIFEST.replace(/ {2}quality_attributes:\n.*\n.*\n/, "");
+  assert.match(errorsFor({ "docs/spec/manifest.yaml": withoutQuality }), /quality_attributes is neither an authority nor marked not applicable/);
+  const notApplicable = withoutQuality.replace("  - http_api", "  - http_api\n  - quality_attributes");
+  assert.equal(errorsFor({ "docs/spec/manifest.yaml": notApplicable }), "");
+});
+
+test("a pending value needs an owner and a milestone or event", () => {
+  const errors = errorsFor({
+    "docs/design/architecture/quality-attributes.md": operationalBaseline({ tls: "| `tls` | to confirm | |" }),
+  });
+  assert.match(errors, /\[pending\] .*quality-attributes.md: "to confirm" needs an owner and a milestone or event/);
+});
+
+test("a pending value blocks the acceptance of its milestone", () => {
+  const quality = operationalBaseline({ tls: "| `tls` | por confirmar: Alex · antes de M01 | |" });
+  const accepted = "# Verification\n\nVerdict: Pass\nAcceptance: Accepted — Alex, 2026-11-30, «ok»\n";
+  const errors = errorsFor({
+    "docs/design/architecture/quality-attributes.md": quality,
+    "docs/changes/2026-11-30-M01-core/verification.md": accepted,
+  });
+  assert.match(errors, /\[pending\] .*is still open but M01 was accepted/);
+  const pendingAcceptance = accepted.replace("Accepted — Alex, 2026-11-30, «ok»", "Pending — user test");
+  assert.equal(errorsFor({
+    "docs/design/architecture/quality-attributes.md": quality,
+    "docs/changes/2026-11-30-M01-core/verification.md": pendingAcceptance,
+  }), "");
+});
+
+test("a pending value must reach the plan by milestone or by event", () => {
+  const errors = errorsFor({
+    "docs/design/architecture/quality-attributes.md": operationalBaseline({
+      dns: "| `dns` | to confirm: Ops · before M09 | |",
+      backups: "| `backups` | to confirm: Ops · before real data | |",
+    }),
+  });
+  assert.match(errors, /names M09, which the plan does not have/);
+  assert.match(errors, /waits for "real data", which no "Stop if" of the plan names/);
+  const routed = errorsFor({
+    "docs/design/architecture/quality-attributes.md": operationalBaseline({
+      backups: "| `backups` | to confirm: Ops · before real data | |",
+    }),
+    "docs/build/plan.md": VALID["docs/build/plan.md"] + "- Stop if: stop until Ops confirms backups before real data\n",
+  });
+  assert.equal(routed, "");
+});
+
+test("an ADR keeps its pending values in table rows, not prose", () => {
+  const adr = "# ADR-001\n\nStatus: Accepted\nAccepted by: Alex, 2026-10-19, «va»\n\nRuns behind a proxy. **Por confirmar**: Ops · antes de M01.\n";
+  const errors = errorsFor({ "docs/design/architecture/adr/ADR-001-store.md": adr });
+  assert.match(errors, /\[pending\] .*ADR-001-store.md: .* is a pending value in ADR prose/);
+  const inTable = adr.replace("Runs behind a proxy. **Por confirmar**: Ops · antes de M01.", "| Item | Value |\n|---|---|\n| proxy | to confirm: Ops · before M01 |");
+  assert.equal(errorsFor({ "docs/design/architecture/adr/ADR-001-store.md": inTable }), "");
+});
+
+test("the verb in a sentence is not a pending value", () => {
+  const adr = "# ADR-001\n\nStatus: Accepted\nAccepted by: Alex, 2026-10-19, «va»\n\nProposals are shown to confirm in the conversation.\n";
+  assert.equal(errorsFor({ "docs/design/architecture/adr/ADR-001-store.md": adr }), "");
+});
+
+test("the words inside a sentence are not a pending value", () => {
+  const prd = VALID["docs/product/prd.md"].replace("A.\n", "Press Save to confirm. Asks the user to confirm, then deletes. Steps to confirm: one.\n");
+  const openapi = 'openapi: 3.1.0\ninfo:\n  description: "Code sent by SMS to confirm"\n';
+  const manifest = MANIFEST.replace("  - http_api\n", "");
+  assert.equal(errorsFor({
+    "docs/product/prd.md": prd,
+    "docs/spec/manifest.yaml": manifest,
+    "docs/design/api/openapi.yaml": openapi,
+  }), "");
+  const pendingInYaml = 'openapi: 3.1.0\ninfo:\n  description: "to confirm"\n';
+  assert.match(errorsFor({ "docs/spec/manifest.yaml": manifest, "docs/design/api/openapi.yaml": pendingInYaml }),
+    /openapi.yaml: "to confirm" needs an owner/);
+});
+
+test("milestones match by number in any notation", () => {
+  const quality = operationalBaseline({ tls: "| `tls` | to confirm: Alex · before M-1 | |" });
+  const accepted = "Verdict: Pass\nAcceptance: Accepted — Alex, 2026-11-30, «ok»\n";
+  const errors = errorsFor({
+    "docs/design/architecture/quality-attributes.md": quality,
+    "docs/changes/M01/verification.md": accepted,
+  });
+  assert.match(errors, /still open but M-1 was accepted/);
+  assert.doesNotMatch(errors, /which the plan does not have/);
+  assert.doesNotMatch(errorsFor({
+    "docs/design/architecture/quality-attributes.md": quality,
+    "docs/changes/2026-11-30-M10-core/verification.md": accepted,
+  }), /was accepted/);
+});
+
+test("an event counts only inside a Stop if of the plan", () => {
+  const quality = operationalBaseline({ backups: "| `backups` | to confirm: Ops · before real data | |" });
+  const mentioned = VALID["docs/build/plan.md"] + "\nReal data arrives later.\n";
+  assert.match(errorsFor({ "docs/design/architecture/quality-attributes.md": quality, "docs/build/plan.md": mentioned }),
+    /waits for "real data"/);
+});
+
+test("a Spanish pending value is accepted in an enum column", () => {
+  const errors = architectureErrors({
+    "docs/design/architecture/architecture.md": ARCHITECTURE.replace("| outside | exists |", "| por confirmar: Alex · antes de M01 | exists |"),
+  });
+  assert.equal(errors, "");
+});
+
+test("an emphasized marker inside prose is a pending value", () => {
+  const manifest = MANIFEST.replace("  - http_api\n", "");
+  const openapi = "openapi: 3.1.0\ninfo:\n  description: Status values *to confirm*.\n";
+  assert.match(errorsFor({ "docs/spec/manifest.yaml": manifest, "docs/design/api/openapi.yaml": openapi }),
+    /openapi.yaml: "to confirm.*needs an owner/);
+});
+
+test("a sentence that starts with the marker as a verb is prose", () => {
+  const prd = VALID["docs/product/prd.md"].replace("A.\n", "- To confirm the payment, the user enters the OTP.\nNote: to confirm, press Save.\n");
+  const manifest = MANIFEST.replace("  - http_api\n", "");
+  const openapi = 'openapi: 3.1.0\ninfo:\n  summary: To confirm a booking\n  description: "To confirm the order, pay."\n';
+  assert.equal(errorsFor({ "docs/product/prd.md": prd, "docs/spec/manifest.yaml": manifest, "docs/design/api/openapi.yaml": openapi }), "");
+});
+
+test("an inline pending value ends at its closing parenthesis", () => {
+  const prd = VALID["docs/product/prd.md"].replace("A.\n", "A (to confirm: Ana · before M01) the system saves.\n");
+  assert.equal(errorsFor({ "docs/product/prd.md": prd }), "");
 });
 
 const PRD_WITH_RULES = VALID["docs/product/prd.md"] + "\n## Business Rules\n- BR-001 — publish rule\n- BR-002 — close rule\n";

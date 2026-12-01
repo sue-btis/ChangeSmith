@@ -86,6 +86,7 @@ Stop if:
 - required scope expands beyond this milestone;
 - open review finding F-### is still open (only when routed here at approval);
 - <who> has not confirmed <human task> (only when this milestone needs one);
+- <who> has not confirmed <pending value> (only when a pending value names this milestone or the event it reaches);
 - <retroactive drift this milestone fixes> (only in a retroactive package).
 
 ## Milestone M02 — <name>

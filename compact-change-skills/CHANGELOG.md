@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.0
+
+- `shaping-change` checks the **design-increment** triggers of `change-sizing.md` when the repository has an approved design manifest: a new area, an entity lifecycle, a new external dependency or host, a trust boundary, an Operational baseline row, or another "New baseline" trigger. A match stops before the spec and proposes `software-design-skills:designing-system` Increment Mode; its slices come back as ordinary changes.
+- The spec's Canonical Design Impact records the Operational baseline rows a change touches and whether it was designed as an increment.
+
 ## 3.4.0
 
 - New finding type *contract gap*: the change reached a case the canonical design does not decide (a state, role or screen missing from the domain's tables). It goes back to the owning design artifact instead of being settled in code or only in chat; while open the verdict is `Blocked`, and it closes when the design update lands. Without canonical design artifacts it stays a *decision*.

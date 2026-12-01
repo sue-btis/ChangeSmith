@@ -73,7 +73,11 @@ Before the plan exists, three kinds of open item are recorded against the requir
 - human tasks, in `quality-attributes.md` as `human task: <who> confirms <task>`;
 - in a retroactive package, code-to-design drifts, in the brief's drift list.
 
-While planning, copy each one into the "Stop if" of every milestone that covers its requirement IDs, as "stop while F-### is open", "stop until <who> confirms <task>", or "fixes drift <id>". This section is the single source of the routing rule; other skills point here.
+While planning, copy each one into the "Stop if" of every milestone that covers its requirement IDs, as "stop while F-### is open", "stop until <who> confirms <task>", or "fixes drift <id>".
+
+A fourth kind names its own milestone: pending values (`to confirm: <who> · before <M## or event>`, `designing-system` step 6) in any authority. Copy each into the "Stop if" of the milestone it names, as "stop until <who> confirms <value>". When it names an event instead, such as real data or production, write the event's words into the "Stop if" of the milestone that reaches that event, adding that milestone when no slice reaches it yet. A milestone with an open pending value in its "Stop if" is not accepted.
+
+This section is the single source of the routing rule; other skills point here.
 
 Every MVP FR from PRD §12 appears in at least one slice. The package verifier checks it.
 
@@ -142,5 +146,7 @@ The plan stores no status, neither for itself nor per milestone.
 ## 7. Output
 
 Write `docs/build/plan.md`. It names the baseline it plans (`RV-n`), never a version of another artifact.
+
+After an increment (`designing-system` Increment Mode), append its slices after the existing milestones and keep their numbers; route the increment's new pending values as §3 describes.
 
 Then rebuild the package view with `node <designing-system skill directory>/scripts/render-package.mjs <repository root>`, so `docs/site/<project>-architecture.html` includes the plan.

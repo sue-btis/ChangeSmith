@@ -61,6 +61,19 @@ Non-functional requirements:
 
 Use `BR-###` for domain/business rules and `CON-###` for hard product constraints when useful.
 
+Write each business rule in the shape of its family, so the rules of every area can be gathered and read by family and by role:
+
+| Family | Answers | Shape |
+|---|---|---|
+| `relations` | Who evaluates, approves, or serves whom? | Table: from role, relation, to role, condition |
+| `permissions` | Who may do what? | Table: action × role |
+| `visibility` | Who sees which data? | Table: data, who sees it |
+| `calculations` | Where does a number come from? | Ordered inputs → result, citing the rules it uses |
+| `lifecycle` | Which states exist and who moves them? | One sentence; the domain's State Transitions table cites it by ID in its Rule column |
+| `constraints` | What must never happen? | One sentence |
+
+Start the rule with its family: `- BR-012 (visibility) — <rule>`. Name roles exactly as the PRD's users section does; `domain.md` takes its actors from those names.
+
 Every ID uses three digits (`FR-001`, `CON-001`, `PD-001`). The MVP section cites the IDs of the FRs it includes.
 
 ## 2a. Product Decisions
@@ -107,3 +120,5 @@ Revise the same PRD in place; do not create draft/final/frozen copies. The PRD c
 ## 6. Amending an Approved Package
 
 Once the manifest is `approved`, the PRD changes only through a compact-change folder that declares it in its Canonical Design Impact. A change to required behavior adds or updates its §15 row in the same change.
+
+In a design increment (`designing-system` Increment Mode), the increment's change folder carries the amendment and its brief declares the impact (`shaping-product` §5a). Add only the increment's capabilities, requirements, and rules, with new IDs after the last ones in use; existing IDs keep their meaning.

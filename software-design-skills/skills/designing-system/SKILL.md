@@ -1,6 +1,6 @@
 ---
 name: designing-system
-description: "Design System. Use after the PRD is ready for system design. Compare candidate architectures with the user, then convert the chosen one into a proportional set of canonical technical artifacts: domain model, architecture tables with an offline diagram, ADRs for consequential decisions, DBML for persistent data, OpenAPI/AsyncAPI for contracts, state-transition tables and a screen list, a shared UI kit decided before modules, Mermaid sequences across containers, quality attributes with tradeoffs, threats, capacity and operations, and a manifest declaring authority and applicability without duplicating the PRD."
+description: "Design System. Use after the PRD is ready for system design, or when a change routes a design increment to an approved package. Compare candidate architectures with the user, then convert the chosen one into a proportional set of canonical technical artifacts: domain model, architecture tables with an offline diagram, ADRs for consequential decisions, DBML for persistent data, OpenAPI/AsyncAPI for contracts, state-transition tables and a screen list, a shared UI kit decided before modules, Mermaid sequences across containers, quality attributes with an operational baseline, tradeoffs, threats, capacity and operations, and a manifest declaring authority and applicability without duplicating the PRD."
 ---
 
 # Design the System
@@ -9,7 +9,7 @@ Read `references/artifact-matrix.md`, `references/manifest-template.yaml`, `refe
 
 ## Preconditions
 
-Require `docs/product/prd.md` status `Ready for system design` and no open product decision that blocks architecture correctness.
+Require `docs/product/prd.md` status `Ready for system design` and no open product decision that blocks architecture correctness; step 7 removes that status line once the manifest takes over. An increment instead requires an approved package and follows Increment Mode.
 
 Treat the PRD as product authority. Do not silently rewrite product requirements to fit a preferred technology.
 
@@ -27,6 +27,18 @@ Before asking for a decision, explain in the voice of `explaining-skills:lenguaj
 - the recommendation, labeled as one and placed after the comparison.
 
 Size the explanation to the stakes: a table in the conversation for a single ADR or plan decision; a book with `explaining-skills:libro` in `docs/design/<slug>.html` for the candidate architectures when they differ in mechanism. The book's promise is "Al terminar, <user> puede elegir <decision> y defender por qué".
+
+## Increment Mode
+
+An increment designs one transcendent change to an approved package: only its difference, never the whole package again. It starts when `compact-change-skills:shaping-change` routes a change here (its design-increment trigger), or when the user opens one directly for work they already know is transcendent.
+
+1. Open a new baseline as `reviewing-system-design` "New baseline" describes, with the manifest at `draft` while the increment is designed.
+2. `shaping-product` §5a writes the increment brief in the increment's change folder, and `writing-prd` §6 amends the PRD.
+3. Name the increment's area in the `## Areas` table of the domain authority (`domain.md`, or `domain/shared.md` once there are two or more areas). A package without that table declares its areas there first: the seam the code already uses, such as product modules, a platform plus a module catalog, packages, or pipeline stages. A client variant configures an existing area; it is a new area only when it brings a new external dependency. A new area gets its own `domain/<area>.md`.
+4. Edit only the authorities the increment touches. In a contract, append inside the area's section and keep the existing order. A contract past about 5,000 lines splits into one file per area joined by relative `$ref`, once every tool that reads it in this repository is confirmed to follow external references.
+5. Walk every row of the Operational baseline and of Architecture rules (step 6). Each row is unchanged, changes (with its ADR), or becomes a pending value. Record the rows that change or go pending in the increment's change folder: in its spec's Canonical Design Impact, or in its brief when no spec exists yet.
+6. When the area has screens, run "Screens and Kit Pieces" (step 2) for the area's screens only: its Screens rows, its transition rows, and its Kit Requests resolved against the current catalog. Each existing screen that gains a way into the area gets a new case in the executable map.
+7. Finish with step 8 at `ready_for_review`. `reviewing-system-design` runs a New Baseline Review and `writing-build-plan` appends the increment's slices.
 
 ## 1. Derive Architectural Drivers
 
@@ -109,7 +121,7 @@ Name each file `ADR-###-<slug>.md` and start it with the heading `# ADR-### — 
 
 Every ADR starts `Proposed`. It becomes `Accepted` only with `Accepted by: <who>, <date>, «<verbatim quote>»` from the decision owner's own message. Other authorities may cite an ADR only once it is `Accepted`; the package verifier reports any citation of a `Proposed` one. Explain each ADR's options before asking (see Explain Decisions).
 
-Each option that was eliminated names what eliminated it: a user constraint or the evidence. Each ADR states its reversibility: `one-way` when undoing it means migrating data, rewriting contracts, or rebuilding much of the system; `two-way` otherwise, with the cost to reverse in one line. A one-way decision needs evidence before acceptance (a source, a probe, or a measurement); a two-way decision can be accepted on judgment and revisited at its trigger.
+Each option that was eliminated names what eliminated it: a user constraint or the evidence. Each ADR states its reversibility: `one-way` when undoing it means migrating data, rewriting contracts, or rebuilding much of the system; `two-way` otherwise, with the cost to reverse in one line. A one-way decision needs a basis before acceptance: evidence (a source, a probe, or a measurement), or a constraint the decision owner imposed, quoted verbatim in the ADR next to its cost to reverse so the owner accepts that cost knowingly. A two-way decision can be accepted on judgment and revisited at its trigger.
 
 When `docs/discovery/findings.md` exists, an ADR whose question discovery explored takes its options and evidence from that `DQ-###` instead of from memory, and cites it. A technical decision the user already made there becomes the ADR's `Accepted by` line, with the quote recorded in the findings.
 
@@ -130,9 +142,16 @@ Do not duplicate detailed schemas or contracts in the PRD or ADRs. Cross-referen
 
 For important NFRs, state how the architecture addresses them and what evidence must eventually verify them. Use concrete scenarios for security, reliability, performance, offline behavior, recovery, concurrency, privacy, compatibility, deployment, observability, cost, or on-device measurement when applicable.
 
-Write `docs/design/architecture/quality-attributes.md` when any NFR needs a design response, the system runs unattended, or a UI kit brings its architecture rules. It holds only the sections that apply, in this order:
+Write `docs/design/architecture/quality-attributes.md` for every system that someone other than its developer runs or uses, and whenever a UI kit brings its architecture rules; mark it not applicable in the manifest, with the reason, only otherwise. It always holds the Operational baseline, then only the other sections that apply, in this order:
 
 ```markdown
+## Operational baseline
+| Topic | Decision | Source |
+|---|---|---|
+| `hosting` | <where it runs> | ADR-### or path |
+| `dns` | not applicable: <reason> | |
+| `tls` | to confirm: <who> · before <M## or event> | |
+
 ## NFR responses
 | NFR | Design response | Evidence |
 |---|---|---|
@@ -159,6 +178,8 @@ Write `docs/design/architecture/quality-attributes.md` when any NFR needs a desi
 |---|---|---|
 ```
 
+- **Operational baseline**: one row per topic, from the server to the domain, so none is skipped in silence. The required topics are `hosting`, `dns`, `tls` (certificate and proxy), `secrets`, `identity` (authentication and authorization), `sensitive-data`, `observability`, `backups` (and restore), `ci-cd` (build and deploy), `external-services` (email and every third-party host the system calls), and `cross-repo` (dependencies on other repositories and deploy order). An area adds its own rows, such as `gateway`, `load-balancer`, `queue` or `ai-provider`. A decided row names its source, an ADR or a path; `not applicable` carries its reason. When the architecture view includes a `deployment` view, it draws every container of the tables, so a new external host cannot enter the tables without entering the deployment.
+- **Pending values**: an undecided cell in any authority reads `to confirm: <who> · before <M## or the event it must precede>`, such as `before M12` or `before real data` (a Spanish package may write `por confirmar: <quién> · antes de …`). An ADR keeps its pending values in a table row, never in prose. `writing-build-plan` §3 routes each one to the "Stop if" of a milestone.
 - **NFR responses**: cite each NFR by ID without restating its target; the PRD owns the target. The table has no status column: evidence is the place where it will be or was verified. A human task that answers an NFR (for example, rotating a credential) is written in its row as `human task: <who> confirms <task>`; the row keeps that text, and `writing-build-plan` turns it into a "Stop if" of the milestone that covers the NFR; the link to the milestone lives only in that "Stop if".
 - **Tradeoffs**: every decision that serves one quality attribute at the cost of another. Explain them to the user with the ADRs they come from.
 - **Threats**: when data crosses a trust boundary (users, secrets, money, personal data, or external input), walk each crossing in the architecture views through STRIDE. Each threat gets a mitigation that cites its NFR or ADR, or a risk the user accepted with their quote.
