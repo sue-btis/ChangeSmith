@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { erDiagram, indexIds, installGitHook, isSource, outline, outputPath, parseDbml, render } from "./render-package.mjs";
+import { erDiagram, indexIds, installGitHook, isSource, outline, outputPath, parseDbml, render, withStateDiagrams } from "./render-package.mjs";
 import { onEdit } from "../../../hooks/render-on-edit.mjs";
 
 const DBML = `Project demo {
@@ -267,4 +267,34 @@ test("indexIds ignores undefined IDs and mentions inside code", () => {
   assert.equal(cited["CON-001"], undefined, "CON-001 is cited but never defined, so it is not listed");
   const fenced = cited["FR-001"].flatMap((g) => g.refs).filter((r) => r.label === "15. Product Decisions");
   assert.deepEqual(fenced, [], "the fenced FR-001 must not count as a citation");
+});
+
+test("withStateDiagrams draws each transition table right after it, creation from [*]", () => {
+  const md = [
+    "### Cycle",
+    "States: Scheduled, Open, Closed",
+    "",
+    "| From | Action | To | Who | Rule | Screen |",
+    "|---|---|---|---|---|---|",
+    "| — | publish | Scheduled | HR | BR-001 | Cycles |",
+    "| Open | close early | Closed | HR | BR-002 | Cycles |",
+    "",
+    "After.",
+  ].join("\n");
+  const out = withStateDiagrams(md);
+  assert.ok(out.includes("| Open | close early | Closed | HR | BR-002 | Cycles |\n\n```mermaid\nstateDiagram-v2\n"));
+  assert.ok(out.includes('state "Scheduled" as s0'));
+  assert.ok(out.includes("[*] --> s0: publish (HR)"));
+  assert.ok(out.includes("s1 --> s2: close early (HR)"));
+  assert.ok(out.endsWith("After."));
+  const plainTable = "| A | B |\n|---|---|\n| 1 | 2 |";
+  assert.equal(withStateDiagrams(plainTable), plainTable);
+});
+
+test("withStateDiagrams skips a row with no To and tables inside code fences", () => {
+  const header = "| From | Action | To | Who | Rule | Screen |\r\n|:---|---|---|---|---|---|\r\n";
+  const out = withStateDiagrams(header + "| Open | close |\r\n| Open | close | Closed | HR | — | — |");
+  assert.ok(out.includes("s0 --> s1: close (HR)"));
+  const fenced = "```\n" + header + "| Open | close | Closed | HR | — | — |\n```";
+  assert.equal(withStateDiagrams(fenced), fenced.replace(/\r\n/g, "\n"));
 });

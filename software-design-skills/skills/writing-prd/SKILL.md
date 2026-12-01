@@ -69,7 +69,7 @@ Write each business rule in the shape of its family, so the rules of every area 
 | `permissions` | Who may do what? | Table: action × role |
 | `visibility` | Who sees which data? | Table: data, who sees it |
 | `calculations` | Where does a number come from? | Ordered inputs → result, citing the rules it uses |
-| `lifecycle` | Which states exist and who moves them? | Cite the transition table in `domain.md`; the PRD keeps only the rule |
+| `lifecycle` | Which states exist and who moves them? | One sentence; the domain's State Transitions table cites it by ID in its Rule column |
 | `constraints` | What must never happen? | One sentence |
 
 Start the rule with its family: `- BR-012 (visibility) — <rule>`. Name roles exactly as the PRD's users section does; `domain.md` takes its actors from those names.

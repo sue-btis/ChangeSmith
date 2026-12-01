@@ -49,7 +49,7 @@ Reliability: lean | strict | critical
 ## Findings
 | ID | Type | Finding | Evidence | Status |
 |---|---|---|---|---|
-| F-1 | defect / decision / pre-existing | <bug class>: <finding> | | Open / Fixed (Round N) / Accepted |
+| F-1 | defect / decision / contract gap / pre-existing | <bug class>: <finding> | | Open / Fixed (Round N) / Accepted / Designed (<artifact>) |
 
 ## Requirement Compliance
 | Requirement / AC | Implementation Evidence | Independent Check | Result |

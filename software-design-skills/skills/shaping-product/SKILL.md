@@ -84,8 +84,9 @@ Conditional:
 - DBML if persistent structured data exists;
 - OpenAPI if an HTTP API contract exists;
 - AsyncAPI if asynchronous/event contracts exist;
-- Mermaid for non-trivial user/system flows;
-- HTML prototype when visual interaction is important enough to validate;
+- screens and a shared UI kit when the product has a user interface, with a kit milestone first when two or more areas have one;
+- Mermaid sequences for non-obvious interactions across containers;
+- throwaway HTML mocks, loading the kit's tokens, when the visual direction is open;
 - ADRs only for consequential technical decisions with real alternatives/trade-offs;
 - `docs/design/architecture/quality-attributes.md` for every system someone other than its developer runs or uses: it always holds the Operational baseline (`designing-system` step 6), plus the NFR sections that need a design response.
 

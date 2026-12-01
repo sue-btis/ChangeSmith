@@ -50,7 +50,10 @@ Use this checklist comprehensively during a baseline review. During a new-baseli
 - [ ] Each boundary or budget the design depends on is an architecture rule with a check.
 
 ## UX
-- [ ] Core journeys are realizable by the flows/prototype.
+- [ ] Every core journey passes through screens in the Screens tables; each screen lists its roles and either `—` or the rules in Varies by.
+- [ ] The role walk ran until a full round found nothing new.
+- [ ] Each lifecycle has a transition table; what a role may not do follows from the Who column.
+- [ ] With two or more areas that have a user interface, every piece need is a kit piece or a resolved Kit Request, and no two requests resolve the same need as separate pieces.
 - [ ] Error/empty/loading/offline states are present when material to the product requirements.
 
 ## Build Readiness

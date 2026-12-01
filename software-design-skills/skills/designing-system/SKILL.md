@@ -1,6 +1,6 @@
 ---
 name: designing-system
-description: "Design System. Use after the PRD is ready for system design, or when a change routes a design increment to an approved package. Compare candidate architectures with the user, then convert the chosen one into a proportional set of canonical technical artifacts: domain model, architecture tables with an offline diagram, ADRs for consequential decisions, DBML for persistent data, OpenAPI/AsyncAPI for contracts, Mermaid flows, quality attributes with an operational baseline, tradeoffs, threats, capacity and operations, optional HTML prototypes, and a manifest declaring authority and applicability without duplicating the PRD."
+description: "Design System. Use after the PRD is ready for system design, or when a change routes a design increment to an approved package. Compare candidate architectures with the user, then convert the chosen one into a proportional set of canonical technical artifacts: domain model, architecture tables with an offline diagram, ADRs for consequential decisions, DBML for persistent data, OpenAPI/AsyncAPI for contracts, state-transition tables and a screen list, a shared UI kit decided before modules, Mermaid sequences across containers, quality attributes with an operational baseline, tradeoffs, threats, capacity and operations, and a manifest declaring authority and applicability without duplicating the PRD."
 ---
 
 # Design the System
@@ -37,7 +37,7 @@ An increment designs one transcendent change to an approved package: only its di
 3. Name the increment's area in the `## Areas` table of the domain authority (`domain.md`, or `domain/shared.md` once there are two or more areas). A package without that table declares its areas there first: the seam the code already uses, such as product modules, a platform plus a module catalog, packages, or pipeline stages. A client variant configures an existing area; it is a new area only when it brings a new external dependency. A new area gets its own `domain/<area>.md`.
 4. Edit only the authorities the increment touches. In a contract, append inside the area's section and keep the existing order. A contract past about 5,000 lines splits into one file per area joined by relative `$ref`, once every tool that reads it in this repository is confirmed to follow external references.
 5. Walk every row of the Operational baseline and of Architecture rules (step 6). Each row is unchanged, changes (with its ADR), or becomes a pending value. Record the rows that change or go pending in the increment's change folder: in its spec's Canonical Design Impact, or in its brief when no spec exists yet.
-6. When the area has screens, run this skill's screen and piece steps for the area's screens only, plus a new case for each existing screen that gains a way into the area.
+6. When the area has screens, run "Screens and Kit Pieces" (step 2) for the area's screens only: its Screens rows, its transition rows, and its Kit Requests resolved against the current catalog. Each existing screen that gains a way into the area gets a new case in the executable map.
 7. Finish with step 8 at `ready_for_review`. `reviewing-system-design` runs a New Baseline Review and `writing-build-plan` appends the increment's slices.
 
 ## 1. Derive Architectural Drivers
@@ -59,18 +59,31 @@ Estimate the load before choosing a shape: data volume per day, request rates ag
 
 ## 2. Design Domain Before Components
 
-Write `docs/design/domain.md` with:
+Write the domain from `references/domain-template.md`: `docs/design/domain.md` with one area, or `docs/design/domain/` with `shared.md` and one file per area with two or more, so that no single file accumulates every area. It holds:
 
 - ubiquitous language;
 - actors/roles;
+- the areas, each with what it owns and its code seam, as the template defines an area;
 - entities/value objects/aggregates or equivalent domain concepts when useful;
 - invariants;
-- lifecycle/state transitions;
+- state transitions: one table per entity with a lifecycle, one row per allowed transition; a transition that is not in the table is forbidden;
 - ownership boundaries;
-- bounded contexts/modules when justified;
-- mapping back to `FR-*`, `BR-*`, and `NFR-*` where useful.
+- mapping back to `FR-*`, `BR-*`, and `NFR-*` where useful;
+- screens, when the product has a user interface.
 
 Do not mirror database tables as the domain model by default.
+
+A transition row cites its rules by `BR-*` ID only; the PRD owns their text. `render-package.mjs` draws each table as a state diagram, so no hand-written diagram repeats it.
+
+### Screens and Kit Pieces
+
+When the product has a user interface, the domain's Screens tables, one per area, list every screen with its route, the roles that may open it, the rules that make it differ by role, and its pattern. It states no layout: `writing-build-plan` turns each row into the executable map, and the screen is built directly in the app with the kit.
+
+The shared component kit is code: each piece and its story in the catalog (Storybook or the component registry), titled by need rather than by area, such as `Pick date/Calendar/Month`: the first level is the need, the second the piece, the third its variant. The catalog is the only inventory of pieces; the Kit Requests table records decisions about needs, not the inventory.
+
+With two or more areas that have a user interface, run one pieces pass before any area is designed in detail. Each screen needs pieces; a need that no kit piece covers becomes a row in the domain's Kit Requests table, naming its catalog branch and why no existing piece adapts. Resolve every area's requests together: a need whose branch already has a piece, in the kit or in another request of the same pass, becomes a variant of that piece, and only a need without one becomes a new piece. Parallel work on areas later cannot see across areas, so this pass is where four calendars become one.
+
+Explore the visual direction, when it is open, with throwaway HTML mocks that load the kit's token file. They are not an authority and the manifest does not list them: the chosen direction lands as the kit's tokens.
 
 ## 3. Compare Candidate Architectures
 
@@ -120,8 +133,8 @@ Use the most specific machine-readable/textual authority available:
 - persistent schema: DBML;
 - HTTP contract: OpenAPI;
 - async/event contract: AsyncAPI;
-- user/system flows: Mermaid;
-- UI prototype: HTML only when visual interaction requires validation.
+- interactions that cross containers: Mermaid `sequenceDiagram`. Navigation between screens belongs to the executable map, and lifecycles to the domain's transition tables;
+- user interface: the domain's Screens tables, with the kit in code.
 
 Do not duplicate detailed schemas or contracts in the PRD or ADRs. Cross-reference IDs/paths instead.
 
@@ -129,7 +142,7 @@ Do not duplicate detailed schemas or contracts in the PRD or ADRs. Cross-referen
 
 For important NFRs, state how the architecture addresses them and what evidence must eventually verify them. Use concrete scenarios for security, reliability, performance, offline behavior, recovery, concurrency, privacy, compatibility, deployment, observability, cost, or on-device measurement when applicable.
 
-Write `docs/design/architecture/quality-attributes.md` for every system that someone other than its developer runs or uses; mark it not applicable in the manifest, with the reason, only otherwise. It always holds the Operational baseline, then only the other sections that apply, in this order:
+Write `docs/design/architecture/quality-attributes.md` for every system that someone other than its developer runs or uses, and whenever a UI kit brings its architecture rules; mark it not applicable in the manifest, with the reason, only otherwise. It always holds the Operational baseline, then only the other sections that apply, in this order:
 
 ```markdown
 ## Operational baseline
@@ -172,7 +185,7 @@ Write `docs/design/architecture/quality-attributes.md` for every system that som
 - **Threats**: when data crosses a trust boundary (users, secrets, money, personal data, or external input), walk each crossing in the architecture views through STRIDE. Each threat gets a mitigation that cites its NFR or ADR, or a risk the user accepted with their quote.
 - **Capacity and cost**: the load estimate from step 1, updated for the chosen shape.
 - **Operations**: each failure the system must survive, from the NFRs and the external dependencies; also backups and restore, and the human steps an operator follows.
-- **Architecture rules**: the boundaries and budgets the design depends on, such as "the evaluator never calls a platform API" or a latency budget, each with the ADR or view it comes from. `writing-build-plan` turns each rule into a test.
+- **Architecture rules**: the boundaries and budgets the design depends on, such as "the evaluator never calls a platform API" or a latency budget, each with the ADR or view it comes from. `writing-build-plan` turns each rule into a test. With a UI kit, two rules always apply: the primitives the kit wraps are imported only inside the kit, and styles use tokens, never arbitrary values for color, size, spacing or radius. Their checks are lint rules whose message names the kit piece or token to use instead.
 
 ## 7. Create the Manifest
 
