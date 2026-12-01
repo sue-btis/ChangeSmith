@@ -138,7 +138,7 @@ The execution status describes the implementation only. The current state of the
 After `verifying-change` returns `Fail`, or `Blocked` for any reason other than `reconsider approach`:
 
 1. fix only the open findings of type *defect*, or the blocker named in the verdict;
-2. leave findings of type *decision* to the user;
+2. leave findings of type *decision* to the user, and of type *contract gap* to the design artifact that owns the case;
 3. record the work as `Round N` in `execution.md`, or in the next verification pass when there is no `execution.md`: finding IDs addressed, files changed, checks run, and the new diff range;
 4. return to `verifying-change` for a follow-up pass.
 
