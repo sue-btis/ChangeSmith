@@ -65,7 +65,7 @@ A transition row cites its rules by `BR-*` ID only; the PRD owns their text. `re
 
 ### Screens and Kit Pieces
 
-When the product has a user interface, the domain's Screens tables, one per area, list every screen with its route, roles and pattern. It states no layout: `writing-build-plan` turns each row into the executable map, and the screen is built directly in the app with the kit.
+When the product has a user interface, the domain's Screens tables, one per area, list every screen with its route, the roles that may open it, the rules that make it differ by role, and its pattern. It states no layout: `writing-build-plan` turns each row into the executable map, and the screen is built directly in the app with the kit.
 
 The shared component kit is code: each piece and its story in the catalog (Storybook or the component registry), titled by need rather than by area, such as `Pick date/Calendar/Month`: the first level is the need, the second the piece, the third its variant. The catalog is the only inventory of pieces; the Kit Requests table records decisions about needs, not the inventory.
 

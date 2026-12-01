@@ -63,11 +63,12 @@ States: <State A>, <State B>, <State C>
 ## Screens
 <only when the area has a user interface>
 
-| Screen | Route | Roles | Pattern |
-|---|---|---|---|
-| <screen> | </path> | <actor>, <actor> | <list / detail / form / dashboard / …> |
+| Screen | Route | Roles | Varies by | Pattern |
+|---|---|---|---|---|
+| <screen> | </path> | <actor>, <actor> | — or BR-004, BR-005 | <list / detail / form / dashboard / …> |
 ```
 
+- Roles lists who may open the screen; a role not listed has no access. Varies by is `—` when every listed role sees the same screen, or the `BR-*` rules of the permissions, visibility or relations families that make it differ by role.
 - From `—` creates the entity. Who is an actor from Actors / Roles, or `system`. Rule cites `BR-*` IDs or `—`. Screen names a row of a Screens table in any area, or `—` when no screen triggers the transition.
 - Keep the section and column headers as written: `check-package.mjs` and `render-package.mjs` find the tables by them.
 - Concepts and rules shared by several areas live once in `shared.md`; an area file cites them, never repeats them.

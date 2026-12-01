@@ -137,6 +137,7 @@ function checkArchitecture(text, viewText, viewLabel, fail) {
   for (const edge of drawnEdges) if (!edges.has(edge)) fail("architecture-view", `${viewLabel} draws ${edge.replace(">", " -> ")}, which is not a relation`);
 }
 
+const BR_LIST = /^BR-\d{3}(\s*,\s*BR-\d{3})*$/;
 const TRANSITION_HEADER = /^\|\s*From\s*\|\s*Action\s*\|\s*To\s*\|\s*Who\s*\|\s*Rule\s*\|\s*Screen\s*\|\s*$/i;
 const list = (cell) => (cell ?? "").split(",").map((s) => s.trim().replace(/^`|`$/g, "")).filter(Boolean);
 const none = (cell) => /^[—-]?$/.test((cell ?? "").trim());
@@ -151,7 +152,8 @@ function checkDomain(texts, fail) {
 
   const hasScreens = texts.some((t) => section(t, /^## Screens\b/i) !== null);
   const screens = new Set();
-  for (const [screen, route, roles] of texts.flatMap((t) => tableRows(t, /^## Screens\b/i))) {
+  for (const [screen, route, roles, variesBy] of texts.flatMap((t) => tableRows(t, /^## Screens\b/i))) {
+    if (!none(variesBy) && !BR_LIST.test(variesBy)) fail("screens", `${screen}: Varies by must cite BR IDs or —: ${variesBy}`);
     if (screens.has(screen)) fail("screens", `${screen} is listed twice`);
     screens.add(screen);
     if (none(route)) fail("screens", `${screen} has no route`);

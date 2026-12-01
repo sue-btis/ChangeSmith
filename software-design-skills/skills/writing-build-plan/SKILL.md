@@ -86,7 +86,8 @@ Each row of the "Architecture rules" section of `quality-attributes.md` becomes 
 Each row of the domain's Screens tables becomes one end-to-end spec in the plan, before any screen is built. It contains pending cases (`test.fixme` in Playwright, or the runner's equivalent):
 
 - one per state the screen shows (empty, loaded, error, and each lifecycle state from the transition tables that changes it);
-- one per role that sees it differently, including what a role must not see or do, from the Who column;
+- one per listed role when its Varies by cites rules, otherwise one for any listed role; what a role must not do comes from the Who column of the transition tables;
+- one per role not listed in Roles, proving it has no access;
 - one per navigation from the screen to another.
 
 The map has one seed, a data set the API can load, made of named scenarios such as `cycle-open`; each case names the scenario it relies on. The first milestone (the kit milestone when there is one) writes every spec with its pending cases and the seed; each later milestone makes its screens' cases pass against the real app with that seed, so the mock is the app and nothing is translated afterwards. Designed versus built is read from pending versus passing; it is never stored.

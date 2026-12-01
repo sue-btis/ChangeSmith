@@ -322,10 +322,10 @@ States: Scheduled, Open, Closed
 
 ## Screens
 
-| Screen | Route | Roles | Pattern |
-|---|---|---|---|
-| Cycles | /cycles | HR | list |
-| Team progress | /team | Leader | dashboard |
+| Screen | Route | Roles | Varies by | Pattern |
+|---|---|---|---|---|
+| Cycles | /cycles | HR | — | list |
+| Team progress | /team | Leader | BR-001 | dashboard |
 `;
 const domainErrors = (domain) => errorsFor({ "docs/product/prd.md": PRD_WITH_RULES, "docs/design/domain.md": domain });
 
@@ -347,8 +347,8 @@ test("a Rule cell must cite BR IDs, and the PRD must define them", () => {
 });
 
 test("a screen without route or roles, or listed twice, is reported", () => {
-  const errors = domainErrors(DOMAIN.replace("| Team progress | /team | Leader | dashboard |",
-    "| Team progress | — |  | dashboard |\n| Cycles | /cycles-2 | HR | list |"));
+  const errors = domainErrors(DOMAIN.replace("| Team progress | /team | Leader | BR-001 | dashboard |",
+    "| Team progress | — |  | — | dashboard |\n| Cycles | /cycles-2 | HR | — | list |"));
   assert.match(errors, /Team progress has no route/);
   assert.match(errors, /Team progress has no roles/);
   assert.match(errors, /Cycles is listed twice/);
@@ -379,8 +379,13 @@ test("a domain folder is read as one: actors from shared.md, screens from every 
     "docs/design/domain/cycles.md": `# Cycles\n\n## State Transitions${cycles}`,
     "docs/design/domain/team.md": team,
   });
-  const team = "# Team\n\n## Screens\n\n| Screen | Route | Roles | Pattern |\n|---|---|---|---|\n| Cycles | /cycles | HR | list |\n| Team progress | /team | Leader | dashboard |\n";
+  const team = "# Team\n\n## Screens\n\n| Screen | Route | Roles | Pattern |\n|---|---|---|---|\n| Cycles | /cycles | HR | — | list |\n| Team progress | /team | Leader | BR-001 | dashboard |\n";
   assert.equal(errors(team), "");
   assert.match(errors(team.replace("| Team progress | /team | Leader |", "| Team progress | /team | Auditor |")), /Team progress: role Auditor is not in Actors \/ Roles/);
-  assert.match(errors(team.replace("| Cycles | /cycles | HR | list |\n", "")), /screen Cycles is not in the Screens table/);
+  assert.match(errors(team.replace("| Cycles | /cycles | HR | — | list |\n", "")), /screen Cycles is not in the Screens table/);
+});
+
+test("Varies by must be — or BR IDs the PRD defines", () => {
+  assert.match(domainErrors(DOMAIN.replace("| Leader | BR-001 |", "| Leader | own team only |")), /Team progress: Varies by must cite BR IDs or —: own team only/);
+  assert.match(domainErrors(DOMAIN.replace("| Leader | BR-001 |", "| Leader | BR-007 |")), /cites BR-007, which the PRD does not define/);
 });
