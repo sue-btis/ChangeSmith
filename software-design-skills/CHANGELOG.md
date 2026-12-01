@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2
+
+- `check-package.mjs` accepts area-prefixed IDs (`BR-S003`, `FR-CU012`: one or two letters, then three digits) in the Rule column of transition tables, in `Varies by`, and in the check that every cited ID is defined. Before, a package whose areas have their own PRD failed every transition and screen row, and its area IDs were never checked.
+- An ID is defined by the PRD of the `product` source or by any source whose `owns` includes `functional_requirements`, so each area's PRD defines its own IDs.
+
 ## 1.8.1
 
 - `check-package.mjs` reads `Detener si` as the plan's "Stop if", so a pending value `por confirmar: <quién> · antes de <evento>` in a Spanish package reaches its plan the way `to confirm` does in an English one. Before, every event in a Spanish plan failed with `waits for "…", which no "Stop if" of the plan names`.

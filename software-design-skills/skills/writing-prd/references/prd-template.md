@@ -1,6 +1,6 @@
 # Focused PRD Template
 
-Delete sections that do not apply. Empty boilerplate is worse than omission. Every ID uses three digits.
+Delete sections that do not apply. Empty boilerplate is worse than omission. Every ID uses three digits, after the area's letters when an area has its own PRD (`BR-S003`).
 
 ```markdown
 # PRD — <Product Name>
