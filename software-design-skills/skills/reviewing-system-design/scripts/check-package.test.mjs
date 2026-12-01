@@ -551,6 +551,23 @@ test("a domain folder is read as one: actors from shared.md, screens from every 
   assert.match(errors(team.replace("| Cycles | /cycles | HR | — | list |\n", "")), /screen Cycles is not in the Screens table/);
 });
 
+test("an area PRD with prefixed IDs defines the rules the domain cites", () => {
+  const manifest = MANIFEST.replace("  domain:\n", "  product_sales:\n    path: docs/product/sales/prd.md\n    owns: [functional_requirements, business_rules]\n  domain:\n");
+  const salesPrd = "# Sales PRD\n\n- BR-S001 (lifecycle) — publish rule\n- BR-S002 (permissions) — close rule\n";
+  const domain = DOMAIN
+    .replace("| — | publish | Scheduled | HR | BR-001 | Cycles |", "| — | publish | Scheduled | HR | BR-S001 | Cycles |")
+    .replace("| Team progress | /team | Leader | BR-001 | dashboard |", "| Team progress | /team | Leader | BR-S001, BR-S002 | dashboard |");
+  const files = {
+    "docs/spec/manifest.yaml": manifest, "docs/product/prd.md": PRD_WITH_RULES,
+    "docs/product/sales/prd.md": salesPrd, "docs/design/domain.md": domain,
+  };
+  assert.equal(errorsFor(files), "");
+  const dangling = errorsFor({ ...files, "docs/design/domain.md": domain.replace("BR-S002", "BR-S009") });
+  assert.match(dangling, /cites BR-S009, which the PRD does not define/);
+  const malformed = errorsFor({ ...files, "docs/design/domain.md": domain.replace("BR-S002", "BR-S2") });
+  assert.match(malformed, /Varies by must cite BR IDs or —: BR-S001, BR-S2/);
+});
+
 test("Varies by must be — or BR IDs the PRD defines", () => {
   assert.match(domainErrors(DOMAIN.replace("| Leader | BR-001 |", "| Leader | own team only |")), /Team progress: Varies by must cite BR IDs or —: own team only/);
   assert.match(domainErrors(DOMAIN.replace("| Leader | BR-001 |", "| Leader | BR-007 |")), /cites BR-007, which the PRD does not define/);

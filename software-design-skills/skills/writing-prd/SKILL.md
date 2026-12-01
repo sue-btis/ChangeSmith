@@ -74,7 +74,7 @@ Write each business rule in the shape of its family, so the rules of every area 
 
 Start the rule with its family: `- BR-012 (visibility) — <rule>`. Name roles exactly as the PRD's users section does; `domain.md` takes its actors from those names.
 
-Every ID uses three digits (`FR-001`, `CON-001`, `PD-001`). The MVP section cites the IDs of the FRs it includes.
+Every ID uses three digits (`FR-001`, `CON-001`, `PD-001`). When a product has areas with their own PRD, an area prefixes its IDs with one or two letters (`BR-S003`, `FR-CU012`) and keeps the three digits; `check-package.mjs` reads those PRDs through each source whose `owns` includes `functional_requirements`. The MVP section cites the IDs of the FRs it includes.
 
 ## 2a. Product Decisions
 

@@ -35,7 +35,8 @@ const PENDING_LABEL = /(?:\*\*|__)?(?:To confirm|Por confirmar)(?:\*\*|__)?\s*:[
 const PENDING_EMPHASIS = /[*_]{1,2}(?:to confirm|por confirmar)[*_]{1,2}[^|\n)]*/gi;
 const PENDING_PARTS = /^(?:to confirm|por confirmar):\s*(\S.*?)\s*·\s*(?:before|antes de)\s+(\S.*?)\s*$/i;
 const MILESTONE = /^M-?(\d+)$/i;
-const PRD_ID = /\b(?:FR|NFR|BR|CON|PD)-\d{3}\b/g;
+// An area's PRD prefixes its IDs with the area's letters (BR-S003, FR-CU012).
+const PRD_ID = /\b(?:FR|NFR|BR|CON|PD)-[A-Z]{0,2}\d{3}\b/g;
 const ADR_ID = /\bADR-\d{3}\b/g;
 const SKIPPED_DIRS = new Set(["node_modules", ".git"]);
 
@@ -72,11 +73,13 @@ export function parseManifest(text) {
     }
     if (section === "authoritative_sources") {
       const key = line.match(/^ {2}([A-Za-z_]+):\s*$/);
-      if (key) source = manifest.sources[key[1]] = { path: null, view: null };
+      if (key) source = manifest.sources[key[1]] = { path: null, view: null, owns: [] };
       const path = line.match(/^ {4}path:\s*(.+)$/);
       if (path && source) source.path = scalar(path[1]);
       const view = line.match(/^ {4}view:\s*(.+)$/);
       if (view && source) source.view = scalar(view[1]);
+      const owns = line.match(/^ {4}owns:\s*\[(.*)\]\s*$/);
+      if (owns && source) source.owns = owns[1].split(",").map((s) => s.trim()).filter(Boolean);
     }
     if (section === "review") {
       const ledger = line.match(/^ {2}ledger:\s*(.+)$/);
@@ -222,7 +225,7 @@ function checkPendingValues(files, adrFiles, plan, milestoneAccepted, label, fai
   }
 }
 
-const BR_LIST = /^BR-\d{3}(\s*,\s*BR-\d{3})*$/;
+const BR_LIST = /^BR-[A-Z]{0,2}\d{3}(\s*,\s*BR-[A-Z]{0,2}\d{3})*$/;
 const TRANSITION_HEADER = /^\|\s*From\s*\|\s*Action\s*\|\s*To\s*\|\s*Who\s*\|\s*Rule\s*\|\s*Screen\s*\|\s*$/i;
 const list = (cell) => (cell ?? "").split(",").map((s) => s.trim().replace(/^`|`$/g, "")).filter(Boolean);
 const none = (cell) => /^[—-]?$/.test((cell ?? "").trim());
@@ -282,7 +285,7 @@ function checkTransitions(text, { knownActor, screens, hasScreens }, fail) {
         if (!knownActor(actor)) fail("transitions", `${name}: ${actor} is not in Actors / Roles`);
       }
       if (list(who).length === 0) fail("transitions", `${name} has no Who`);
-      if (!none(rule) && !/^BR-\d{3}(\s*,\s*BR-\d{3})*$/.test(rule)) fail("transitions", `${name}: Rule must cite BR IDs or —: ${rule}`);
+      if (!none(rule) && !BR_LIST.test(rule)) fail("transitions", `${name}: Rule must cite BR IDs or —: ${rule}`);
       if (!none(screen) && !hasScreens) fail("transitions", `${name} names screen ${screen}, but there is no Screens table`);
       if (!none(screen) && hasScreens && !screens.has(screen)) fail("transitions", `${name}: screen ${screen} is not in the Screens table`);
     }
@@ -382,7 +385,11 @@ export function checkPackage(root) {
   }
 
   const prd = read(pathOf("product")) ?? "";
-  const prdIds = new Set(prd.match(PRD_ID) ?? []);
+  // Every source that owns functional requirements defines IDs: the PRD and each area's PRD.
+  const prdTexts = applicable
+    .filter(([key, source]) => key === "product" || source.owns.includes("functional_requirements"))
+    .flatMap(([key]) => filesUnder(pathOf(key)).filter((f) => f.endsWith(".md")).map(read));
+  const prdIds = new Set(prdTexts.flatMap((text) => text.match(PRD_ID) ?? []));
   const specs = changeSpecs(changesDir(root, manifest.changeFolders));
   const planPath = join(root, "docs", "build", "plan.md");
   const authorityKeys = applicable.map(([key]) => key).filter((key) => key !== "product");
