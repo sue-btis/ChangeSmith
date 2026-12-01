@@ -47,9 +47,9 @@ Do not front-load every abstraction or future capability.
 
 ### Kit milestone
 
-When two or more modules have a user interface, a kit milestone comes before every module milestone, the architecture proof slice included, which then becomes the first milestone after the kit. The kit milestone holds the tokens, every piece that the domain's Screens and Kit Requests tables share, each with its story titled by need, the screen patterns of the Screens table's Pattern column, and the lint rules from `quality-attributes.md` "Architecture rules". It is the only milestone whose write set includes the kit folder. A module milestone that finds a missing piece stops and requests it from the kit; it never builds a copy in its own folder.
+When two or more areas have a user interface, a kit milestone comes before every milestone that builds screens, the architecture proof slice included, which then becomes the first milestone after the kit. The kit milestone holds the tokens, every piece that the domain's Screens and Kit Requests tables share, each with its story titled by need, the screen patterns of the Screens table's Pattern column, and the lint rules from `quality-attributes.md` "Architecture rules". It is the only milestone whose write set includes the kit folder. A milestone that finds a missing piece stops and requests it from the kit; it never builds a copy in its own folder.
 
-The milestone does not exist in a product with one module or none with a user interface; those still get the token and lint rules in their first milestone.
+The milestone does not exist in a product with one area or none with a user interface; those still get the token and lint rules in their first milestone.
 
 ## 3. Slice Contract
 
@@ -83,7 +83,7 @@ Each row of the "Architecture rules" section of `quality-attributes.md` becomes 
 
 ### Executable map
 
-Each row of the domain's Screens table becomes one end-to-end spec in the plan, before any screen is built. It contains pending cases (`test.fixme` in Playwright, or the runner's equivalent):
+Each row of the domain's Screens tables becomes one end-to-end spec in the plan, before any screen is built. It contains pending cases (`test.fixme` in Playwright, or the runner's equivalent):
 
 - one per state the screen shows (empty, loaded, error, and each lifecycle state from the transition tables that changes it);
 - one per role that sees it differently, including what a role must not see or do, from the Who column;
@@ -101,7 +101,7 @@ Each row of the domain's transition tables becomes a `TST-*` in the milestone th
 
 ### Scheduled checks
 
-With two or more modules that have a user interface, two checks run on a schedule rather than per milestone: a report of kit pieces that no screen uses, and a semantic clone detector over the components as a list of suspects for the kit owner. They inform; they do not block.
+With two or more areas that have a user interface, two checks run on a schedule rather than per milestone: a report of kit pieces that no screen uses, and a semantic clone detector over the components as a list of suspects for the kit owner. They inform; they do not block.
 
 ### Open decisions
 

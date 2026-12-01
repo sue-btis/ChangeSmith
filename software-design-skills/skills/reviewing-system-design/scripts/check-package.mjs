@@ -142,15 +142,16 @@ const list = (cell) => (cell ?? "").split(",").map((s) => s.trim().replace(/^`|`
 const none = (cell) => /^[—-]?$/.test((cell ?? "").trim());
 
 // BR IDs in the Rule column are already checked against the PRD by the "ids" check.
-function checkDomain(text, fail) {
-  const actorsSection = section(text, /^## Actors\b/i);
-  const actors = actorsSection === null ? null
-    : new Set([...actorsSection.matchAll(/^\s*[-*]\s+`?([^:`]+?)`?\s*:/gm)].map((m) => m[1].trim()));
+// With areas the domain is a folder: actors live in shared.md and a transition may name another area's screen.
+function checkDomain(texts, fail) {
+  const actorSections = texts.map((t) => section(t, /^## Actors\b/i)).filter((s) => s !== null);
+  const actors = actorSections.length === 0 ? null
+    : new Set(actorSections.flatMap((s) => [...s.matchAll(/^\s*[-*]\s+`?([^:`]+?)`?\s*:/gm)].map((m) => m[1].trim())));
   const knownActor = (who) => actors === null || who === "system" || actors.has(who);
 
-  const screensSection = section(text, /^## Screens\b/i);
+  const hasScreens = texts.some((t) => section(t, /^## Screens\b/i) !== null);
   const screens = new Set();
-  for (const [screen, route, roles] of tableRows(text, /^## Screens\b/i)) {
+  for (const [screen, route, roles] of texts.flatMap((t) => tableRows(t, /^## Screens\b/i))) {
     if (screens.has(screen)) fail("screens", `${screen} is listed twice`);
     screens.add(screen);
     if (none(route)) fail("screens", `${screen} has no route`);
@@ -161,6 +162,10 @@ function checkDomain(text, fail) {
   }
 
   // Same table detection as render-package.mjs, so every drawn table is also checked.
+  for (const text of texts) checkTransitions(text, { knownActor, screens, hasScreens }, fail);
+}
+
+function checkTransitions(text, { knownActor, screens, hasScreens }, fail) {
   const lines = text.split(/\r?\n/);
   let fence = false;
   for (let i = 0; i < lines.length; i++) {
@@ -191,8 +196,8 @@ function checkDomain(text, fail) {
       }
       if (list(who).length === 0) fail("transitions", `${name} has no Who`);
       if (!none(rule) && !/^BR-\d{3}(\s*,\s*BR-\d{3})*$/.test(rule)) fail("transitions", `${name}: Rule must cite BR IDs or —: ${rule}`);
-      if (!none(screen) && screensSection === null) fail("transitions", `${name} names screen ${screen}, but there is no Screens table`);
-      if (!none(screen) && screensSection !== null && !screens.has(screen)) fail("transitions", `${name}: screen ${screen} is not in the Screens table`);
+      if (!none(screen) && !hasScreens) fail("transitions", `${name} names screen ${screen}, but there is no Screens table`);
+      if (!none(screen) && hasScreens && !screens.has(screen)) fail("transitions", `${name}: screen ${screen} is not in the Screens table`);
     }
   }
 }
@@ -272,8 +277,8 @@ export function checkPackage(root) {
     checkArchitecture(architectureText, viewText, architecture.view, fail);
   }
 
-  const domainText = read(pathOf("domain"));
-  if (domainText !== null) checkDomain(domainText, fail);
+  const domainTexts = filesUnder(pathOf("domain")).filter((f) => f.endsWith(".md")).map(read);
+  if (domainTexts.length) checkDomain(domainTexts, fail);
 
   const adrFiles = filesUnder(pathOf("architecture_decisions"));
   const adrs = new Map();

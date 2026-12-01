@@ -13,15 +13,15 @@ One source of truth per kind of decision:
 | Why does the product exist and what must it do? | `docs/product/prd.md` |
 | What did the stakeholder decide? | `docs/product/prd.md` §15 |
 | What did discovery find, and which options were compared? | `docs/discovery/findings.md` *(evidence, not design authority)* |
-| Which concepts and rules form the domain? | `docs/design/domain.md` |
+| Which concepts and rules form the domain, and which areas does it have? | `docs/design/domain.md`, or `docs/design/domain/` with one file per area |
 | How is the system structured? | `docs/design/architecture/architecture.md` |
 | Why was a technical decision made? | `docs/design/architecture/adr/` |
 | How does the design answer each NFR, what does it trade, threaten, cost and need to operate, and how will it be verified? | `docs/design/architecture/quality-attributes.md` |
 | What is the persistent model? | `docs/design/data/schema.dbml` |
 | What is the HTTP contract? | `docs/design/api/openapi.yaml` |
 | What is the event contract? | `docs/design/events/asyncapi.yaml` |
-| Which states can each entity reach, and who moves it? | `docs/design/domain.md` State Transitions |
-| Which screens exist, for which roles? | `docs/design/domain.md` Screens |
+| Which states can each entity reach, and who moves it? | the domain's State Transitions tables |
+| Which screens exist, for which roles? | the domain's Screens tables |
 | Which shared UI pieces exist? | the kit in code, with its catalog titled by need |
 | How does the user move through the product? | the executable map: one end-to-end spec per screen, listed in `docs/build/plan.md` |
 | Which interactions cross containers? | `docs/design/architecture/sequences.mmd` |

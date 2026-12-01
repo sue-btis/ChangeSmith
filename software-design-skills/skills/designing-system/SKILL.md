@@ -47,15 +47,15 @@ Estimate the load before choosing a shape: data volume per day, request rates ag
 
 ## 2. Design Domain Before Components
 
-Write `docs/design/domain.md` with:
+Write the domain from `references/domain-template.md`: `docs/design/domain.md` with one area, or `docs/design/domain/` with `shared.md` and one file per area with two or more, so that no single file accumulates every area. It holds:
 
 - ubiquitous language;
 - actors/roles;
+- the areas, each with what it owns and its code seam, as the template defines an area;
 - entities/value objects/aggregates or equivalent domain concepts when useful;
 - invariants;
-- state transitions: one table per entity with a lifecycle, one row per allowed transition, as in `references/domain-template.md`; a transition that is not in the table is forbidden;
+- state transitions: one table per entity with a lifecycle, one row per allowed transition; a transition that is not in the table is forbidden;
 - ownership boundaries;
-- bounded contexts/modules when justified;
 - mapping back to `FR-*`, `BR-*`, and `NFR-*` where useful;
 - screens, when the product has a user interface.
 
@@ -65,11 +65,11 @@ A transition row cites its rules by `BR-*` ID only; the PRD owns their text. `re
 
 ### Screens and Kit Pieces
 
-When the product has a user interface, the domain's Screens table lists every screen with its route, roles and pattern. It states no layout: `writing-build-plan` turns each row into the executable map, and the screen is built directly in the app with the kit.
+When the product has a user interface, the domain's Screens tables, one per area, list every screen with its route, roles and pattern. It states no layout: `writing-build-plan` turns each row into the executable map, and the screen is built directly in the app with the kit.
 
-The shared component kit is code: each piece and its story in the catalog (Storybook or the component registry), titled by need rather than by module, such as `Pick date/Calendar/Month`: the first level is the need, the second the piece, the third its variant. The catalog is the only inventory of pieces; the Kit Requests table records decisions about needs, not the inventory.
+The shared component kit is code: each piece and its story in the catalog (Storybook or the component registry), titled by need rather than by area, such as `Pick date/Calendar/Month`: the first level is the need, the second the piece, the third its variant. The catalog is the only inventory of pieces; the Kit Requests table records decisions about needs, not the inventory.
 
-With two or more modules that have a user interface, run one pieces pass before any module is designed in detail. Each screen needs pieces; a need that no kit piece covers becomes a row in the domain's Kit Requests table, naming its catalog branch and why no existing piece adapts. Resolve every module's requests together: a need whose branch already has a piece, in the kit or in another request of the same pass, becomes a variant of that piece, and only a need without one becomes a new piece. Parallel module work later cannot see across modules, so this pass is where four calendars become one.
+With two or more areas that have a user interface, run one pieces pass before any area is designed in detail. Each screen needs pieces; a need that no kit piece covers becomes a row in the domain's Kit Requests table, naming its catalog branch and why no existing piece adapts. Resolve every area's requests together: a need whose branch already has a piece, in the kit or in another request of the same pass, becomes a variant of that piece, and only a need without one becomes a new piece. Parallel work on areas later cannot see across areas, so this pass is where four calendars become one.
 
 Explore the visual direction, when it is open, with throwaway HTML mocks that load the kit's token file. They are not an authority and the manifest does not list them: the chosen direction lands as the kit's tokens.
 
@@ -122,7 +122,7 @@ Use the most specific machine-readable/textual authority available:
 - HTTP contract: OpenAPI;
 - async/event contract: AsyncAPI;
 - interactions that cross containers: Mermaid `sequenceDiagram`. Navigation between screens belongs to the executable map, and lifecycles to the domain's transition tables;
-- user interface: the domain's Screens table, with the kit in code.
+- user interface: the domain's Screens tables, with the kit in code.
 
 Do not duplicate detailed schemas or contracts in the PRD or ADRs. Cross-reference IDs/paths instead.
 

@@ -21,8 +21,8 @@ Why this is the smallest useful end-to-end proof:
 - <reason>
 
 ## Kit Milestone
-<only when two or more modules have a user interface>
-Milestone: M0x, before the first module milestone
+<only when two or more areas have a user interface>
+Milestone: M0x, before any milestone that builds screens
 Owns: <kit folder>; no other milestone writes there
 Pieces: <from the domain's Screens and Kit Requests tables, each with its catalog branch>
 Screen patterns: <from the Screens table's Pattern column>

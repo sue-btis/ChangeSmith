@@ -84,7 +84,7 @@ Conditional:
 - DBML if persistent structured data exists;
 - OpenAPI if an HTTP API contract exists;
 - AsyncAPI if asynchronous/event contracts exist;
-- screens and a shared UI kit when the product has a user interface, with a kit milestone first when two or more modules have one;
+- screens and a shared UI kit when the product has a user interface, with a kit milestone first when two or more areas have one;
 - Mermaid sequences for non-obvious interactions across containers;
 - throwaway HTML mocks, loading the kit's tokens, when the visual direction is open;
 - ADRs only for consequential technical decisions with real alternatives/trade-offs;

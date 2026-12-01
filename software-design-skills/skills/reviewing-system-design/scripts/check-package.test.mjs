@@ -366,3 +366,21 @@ test("a transition table without a States line is reported; a domain without the
   assert.match(domainErrors(DOMAIN.replace("States: Scheduled, Open, Closed\n", "")), /Cycle: no "States:" line/);
   assert.equal(domainErrors("# Domain\n\n## State Transitions\n```mermaid\nstateDiagram-v2\n```\n"), "");
 });
+
+test("a domain folder is read as one: actors from shared.md, screens from every area", () => {
+  const folderManifest = MANIFEST.replace("path: docs/design/domain.md", "path: docs/design/domain/");
+  const shared = "# Domain\n\n## Actors / Roles\n- HR: runs cycles\n- Leader: follows the team\n\n## Areas\n| Area | Owns | Code seam |\n|---|---|---|\n| Cycles | cycles | web/cycles |\n| Team | progress | web/team |\n";
+  const cycles = DOMAIN.split("## State Transitions")[1].split("## Screens")[0];
+  const errors = (team) => errorsFor({
+    "docs/spec/manifest.yaml": folderManifest,
+    "docs/product/prd.md": PRD_WITH_RULES,
+    "docs/design/domain.md": null,
+    "docs/design/domain/shared.md": shared,
+    "docs/design/domain/cycles.md": `# Cycles\n\n## State Transitions${cycles}`,
+    "docs/design/domain/team.md": team,
+  });
+  const team = "# Team\n\n## Screens\n\n| Screen | Route | Roles | Pattern |\n|---|---|---|---|\n| Cycles | /cycles | HR | list |\n| Team progress | /team | Leader | dashboard |\n";
+  assert.equal(errors(team), "");
+  assert.match(errors(team.replace("| Team progress | /team | Leader |", "| Team progress | /team | Auditor |")), /Team progress: role Auditor is not in Actors \/ Roles/);
+  assert.match(errors(team.replace("| Cycles | /cycles | HR | list |\n", "")), /screen Cycles is not in the Screens table/);
+});

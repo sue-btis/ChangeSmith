@@ -16,7 +16,7 @@ authoritative_sources:
     path: docs/product/prd.md
     owns: [purpose, users, scope, journeys, functional_requirements, non_functional_requirements, business_rules, product_constraints, product_decisions]
   domain:
-    path: docs/design/domain.md
+    path: docs/design/domain.md  # docs/design/domain/ with two or more areas
     owns: [ubiquitous_language, domain_invariants, domain_boundaries, state_transitions, screens, kit_requests]
   architecture:
     path: docs/design/architecture/architecture.md

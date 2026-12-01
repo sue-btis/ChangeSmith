@@ -23,7 +23,7 @@ Prefer:
 - full core package;
 - ADRs for consequential choices;
 - OpenAPI/DBML as applicable;
-- transition tables and a Screens table, with a shared UI kit when several modules have a user interface;
+- transition tables and a Screens table, with a shared UI kit when several areas have a user interface;
 - traceable build slices.
 
 ## Complex
