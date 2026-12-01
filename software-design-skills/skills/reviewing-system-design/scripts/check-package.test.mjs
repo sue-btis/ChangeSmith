@@ -431,6 +431,17 @@ test("an event counts only inside a Stop if of the plan", () => {
     /waits for "real data"/);
 });
 
+test("a Spanish pending value reaches the plan through Detener si", () => {
+  const quality = operationalBaseline({ backups: "| `backups` | por confirmar: Ops · antes de cargar datos reales | |" });
+  assert.match(errorsFor({ "docs/design/architecture/quality-attributes.md": quality }),
+    /waits for "cargar datos reales", which no "Stop if" of the plan names/);
+  const routed = errorsFor({
+    "docs/design/architecture/quality-attributes.md": quality,
+    "docs/build/plan.md": VALID["docs/build/plan.md"] + "- Detener si: Ops no confirma los respaldos antes de cargar datos reales\n",
+  });
+  assert.equal(routed, "");
+});
+
 test("a Spanish pending value is accepted in an enum column", () => {
   const errors = architectureErrors({
     "docs/design/architecture/architecture.md": ARCHITECTURE.replace("| outside | exists |", "| por confirmar: Alex · antes de M01 | exists |"),
